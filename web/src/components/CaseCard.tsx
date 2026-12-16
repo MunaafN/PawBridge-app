@@ -83,6 +83,17 @@ export function CaseCard({
             <Badge variant="outline" title="Deadline-only weight (not medical priority)">
               {weight} {weight === 1 ? 'pt' : 'pts'} (deadline weight)
             </Badge>
+            {!isFunded && (animalCase.eligibleSkips ?? 0) > 0 && (
+              <Badge
+                variant="amber"
+                title="Individually affordable on earlier confirmed unrestricted gifts in this browser, but left unfunded"
+              >
+                {animalCase.eligibleSkips}{' '}
+                {animalCase.eligibleSkips === 1 ? 'eligible skip' : 'eligible skips'} (+
+                {Math.min(3, animalCase.eligibleSkips ?? 0)} Fair pt
+                {Math.min(3, animalCase.eligibleSkips ?? 0) === 1 ? '' : 's'})
+              </Badge>
+            )}
           </div>
         </div>
       </div>

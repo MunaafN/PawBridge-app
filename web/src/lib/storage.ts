@@ -76,6 +76,8 @@ function isNonEmptyString(s: unknown): s is string {
   return typeof s === 'string' && s.trim().length > 0
 }
 
+const VALID_STRATEGIES = new Set<StrategyKey>(['optimized', 'earliest', 'fair'])
+
 export function isValidCase(item: unknown): item is AnimalCase {
   if (!item || typeof item !== 'object') return false
   const c = item as Record<string, unknown>
@@ -98,6 +100,12 @@ export function isValidCase(item: unknown): item is AnimalCase {
     return false
   }
 
+  if (c.eligibleSkips !== undefined) {
+    if (!isNonNegativeInt(c.eligibleSkips) || c.eligibleSkips > 3) {
+      return false
+    }
+  }
+
   return c.invoiceLines.every((line) => {
     if (!line || typeof line !== 'object') return false
     const l = line as Record<string, unknown>
@@ -111,7 +119,8 @@ export function isValidReceipt(item: unknown): item is SimulationReceipt {
   if (
     !isNonEmptyString(r.receiptId) ||
     !isNonEmptyString(r.createdAt) ||
-    (r.strategy !== 'optimized' && r.strategy !== 'earliest') ||
+    typeof r.strategy !== 'string' ||
+    !VALID_STRATEGIES.has(r.strategy as StrategyKey) ||
     !isNonEmptyString(r.strategyLabel) ||
     !isPositiveInt(r.giftCeiling) ||
     r.giftCeiling > 1000 ||
@@ -242,7 +251,8 @@ export function loadPersistedState(): {
         parsed.hasConfirmedOnce,
         parsed.poolInput,
       ) ||
-      (parsed.selectedStrategy !== 'optimized' && parsed.selectedStrategy !== 'earliest')
+      typeof parsed.selectedStrategy !== 'string' ||
+      !VALID_STRATEGIES.has(parsed.selectedStrategy as StrategyKey)
     ) {
       window.localStorage.removeItem(STORAGE_KEY)
       return { state: createDefaultState(), corruptRecovered: true }
@@ -251,17 +261,30 @@ export function loadPersistedState(): {
     const requiredCaseId =
       typeof parsed.requiredCaseId === 'string' ? parsed.requiredCaseId : null
 
+    // Migrate legacy cases without eligibleSkips to 0 cleanly
+    const migratedCases: AnimalCase[] = parsed.cases.map((c) => ({
+      ...c,
+      eligibleSkips: c.eligibleSkips ?? 0,
+    }))
+    const migratedReceipts: SimulationReceipt[] = parsed.receipts.map((r) => ({
+      ...r,
+      items: r.items.map((item) => ({
+        ...item,
+        eligibleSkips: item.eligibleSkips ?? 0,
+      })),
+    }))
+
     return {
       state: {
         version: 2,
         revision,
-        cases: parsed.cases,
+        cases: migratedCases,
         giftInput: parsed.giftInput,
         startingPool: parsed.startingPool,
         poolInput: parsed.poolInput,
         hasConfirmedOnce: parsed.hasConfirmedOnce,
-        receipts: parsed.receipts,
-        selectedStrategy: parsed.selectedStrategy,
+        receipts: migratedReceipts,
+        selectedStrategy: parsed.selectedStrategy as StrategyKey,
         requiredCaseId,
       },
       corruptRecovered: false,

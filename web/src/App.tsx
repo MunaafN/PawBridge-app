@@ -14,7 +14,13 @@ import {
   Wallet,
 } from 'lucide-react'
 import type { AnimalCase, CaseStatus } from '@/data/seedCases'
-import { computeBothPlans, type ComputedPlan, type StrategyKey } from '@/lib/planner'
+import {
+  computeAllPlans,
+  nextSkips,
+  type ComputedPlan,
+  type PlannerRow,
+  type StrategyKey,
+} from '@/lib/planner'
 import {
   broadcastStateSync,
   clearPersistedState,
@@ -257,7 +263,7 @@ export function App() {
 
   const plans = useMemo(() => {
     if (!inputsValid || eligibleCases.length === 0) return null
-    return computeBothPlans(
+    return computeAllPlans(
       eligibleCases,
       giftValidation.value as number,
       poolValidation.value as number,
@@ -353,7 +359,7 @@ export function App() {
           return
         }
 
-        const recomputed = computeBothPlans(eligibleCases, currentGift, currentPool)[
+        const recomputed = computeAllPlans(eligibleCases, currentGift, currentPool)[
           reviewSnapshot.strategy
         ]
         const recomputedCaseIds = recomputed.cases.map((c) => c.id)
@@ -372,9 +378,25 @@ export function App() {
           return
         }
 
+        // Compute updated eligibleSkips with PRE-DEDUCTION poolBefore
+        const freshRows: PlannerRow[] = eligibleCases.map((c) => [c.remainingRM, c.daysLeft])
+        const currentSkips = eligibleCases.map((c) => c.eligibleSkips ?? 0)
+        const poolBefore = currentPool
+        const updatedSkips = nextSkips(
+          freshRows,
+          currentSkips,
+          currentGift,
+          poolBefore,
+          recomputed.quote.ids,
+          Boolean(requiredCaseId),
+        )
+        const skipUpdateById = new Map<string, number | null>()
+        eligibleCases.forEach((c, idx) => {
+          skipUpdateById.set(c.id, updatedSkips[idx])
+        })
+
         // Commit atomically in localStorage and React state
         committedSnapshotIds.current.add(reviewSnapshot.snapshotId)
-        const poolBefore = currentPool
         const poolAfter = Math.max(0, poolBefore - recomputed.quote.match)
         const fundedIds = new Set(recomputedCaseIds)
 
@@ -397,9 +419,14 @@ export function App() {
         }
 
         const nextStartingPool = hasConfirmedOnce ? startingPool : poolBefore
-        const nextCases = cases.map((c) =>
-          fundedIds.has(c.id) ? { ...c, status: 'funded' as const } : c,
-        )
+        const nextCases = cases.map((c) => {
+          if (!skipUpdateById.has(c.id)) return c
+          const nextSkip = skipUpdateById.get(c.id)
+          if (nextSkip === null || fundedIds.has(c.id)) {
+            return { ...c, status: 'funded' as const }
+          }
+          return { ...c, eligibleSkips: nextSkip }
+        })
         const nextReceipts = [newReceipt, ...receipts]
         const nextRequiredCaseId =
           requiredCaseId && fundedIds.has(requiredCaseId) ? null : requiredCaseId
@@ -950,6 +977,7 @@ export function App() {
                   <PlanComparison
                     optimized={plans.optimized}
                     earliest={plans.earliest}
+                    fair={plans.fair}
                     selectedStrategy={selectedStrategy}
                     onSelectStrategy={setSelectedStrategy}
                     eligibleCases={eligibleCases}
@@ -961,6 +989,7 @@ export function App() {
                   <FundingBreakdownChart
                     optimized={plans.optimized}
                     earliest={plans.earliest}
+                    fair={plans.fair}
                   />
                 </>
               )}

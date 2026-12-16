@@ -385,5 +385,80 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(screen.getByText('2.216')).toBeInTheDocument()
     expect(screen.getByText('RM67.214')).toBeInTheDocument()
     expect(screen.getByText('RM71.062')).toBeInTheDocument()
+    expect(screen.getByText(/Fair Funding & five consecutive donor simulation/i)).toBeInTheDocument()
+    expect(screen.getByText('6.278')).toBeInTheDocument()
+  })
+
+  it('supports Fair Funding selection, updates eligibleSkips on unrestricted commit, and clears on reset', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+
+    // Select Fair Funding and confirm (funds Luna & Pepper; Milo RM35 <= RM40 budget gets 1 eligible skip)
+    await user.click(screen.getByRole('button', { name: /Fair Funding/i }))
+    await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
+    await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+
+    expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
+    expect(screen.getByText(/Strategy: Fair Funding/i)).toBeInTheDocument()
+
+    // Navigate back to Planner -> Milo shows 1 eligible skip
+    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    expect(screen.getByText(/1 eligible skip/i)).toBeInTheDocument()
+
+    // Survives reload
+    unmount()
+    window.location.hash = '#/planner'
+    render(<App />)
+    expect(screen.getByText(/1 eligible skip/i)).toBeInTheDocument()
+
+    // Reset clears skip count
+    await user.click(screen.getByRole('button', { name: /Reset demo/i }))
+    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
+  })
+
+  it('does not increment eligibleSkips on restricted gifts', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Require Luna's bill only -> Milo & Pepper must NOT gain eligibleSkips
+    await user.click(screen.getByRole('switch', { name: /Require Luna's bill only/i }))
+    await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
+    await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+
+    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
+  })
+
+  it('migrates legacy localStorage without eligibleSkips and rejects invalid skip counts', () => {
+    const legacyCases = SEED_CASES.map(({ eligibleSkips: _omit, ...rest }) => rest)
+    const legacyState = {
+      version: 2,
+      revision: 1,
+      cases: legacyCases,
+      giftInput: '20',
+      startingPool: 20,
+      poolInput: '20',
+      hasConfirmedOnce: false,
+      receipts: [],
+      selectedStrategy: 'optimized',
+      requiredCaseId: null,
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(legacyState))
+    const { unmount } = render(<App />)
+    expect(
+      screen.queryByText(/Corrupt or inconsistent local browser storage was detected/i),
+    ).not.toBeInTheDocument()
+    unmount()
+
+    // Invalid skip count (4 > 3) triggers recovery
+    const invalidSkipState = {
+      ...createDefaultState(),
+      cases: SEED_CASES.map((c, i) => (i === 0 ? { ...c, eligibleSkips: 4 } : c)),
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(invalidSkipState))
+    render(<App />)
+    expect(
+      screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
+    ).toBeInTheDocument()
   })
 })

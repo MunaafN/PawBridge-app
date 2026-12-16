@@ -89,7 +89,8 @@ All commands were executed after the final code edit and exited with code `0`:
 |---|---|---|
 | `node test.mjs` | `fixtures.json` parity, bounds, sponsor-match invariants | Passed (`Parity, validation and sponsor checks passed`) |
 | `node check-quotes.mjs` | `quote-fixtures.json` (300 scenarios, 600 complete quotes) | Passed (`600 complete quotes match Python`) |
-| `npm test --prefix web` | Vitest + Testing Library (`web/src/App.test.tsx`, 13 tests) | Passed (`13 passed`, including two-tab sequential confirmation conflict rejection, malformed/null receipt rejection, cross-tab sync, reload persistence, shelter workflow, methodology metrics, and direct project links) |
+| `node test-fair.mjs` | `fair-fixtures.json` (300 Fair Funding quotes, 300 skip updates, bounds) | Passed (`PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs`) |
+| `npm test --prefix web` | Vitest + Testing Library (`fair.test.ts` + `App.test.tsx`, 21 tests) | Passed (`21 passed`, including STEP13 isolated checks, Fair Funding selection & skip history, restricted gift non-increment, legacy migration, two-tab conflict rejection, and reload persistence) |
 | `npm run lint --prefix web` | `oxlint` across 26 files | Passed (`0 warnings, 0 errors`) |
 | `npm run build --prefix web` | `tsc -b && vite build` | Passed (`web/dist` generated) |
 

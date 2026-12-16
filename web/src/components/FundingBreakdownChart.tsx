@@ -13,11 +13,13 @@ import type { ComputedPlan } from '@/lib/planner'
 interface FundingBreakdownChartProps {
   optimized: ComputedPlan
   earliest: ComputedPlan
+  fair: ComputedPlan
 }
 
 export function FundingBreakdownChart({
   optimized,
   earliest,
+  fair,
 }: FundingBreakdownChartProps) {
   const data = [
     {
@@ -32,6 +34,12 @@ export function FundingBreakdownChart({
       sponsor: earliest.quote.match,
       unused: earliest.quote.unused,
     },
+    {
+      name: 'Fair Funding',
+      donor: fair.quote.donor,
+      sponsor: fair.quote.match,
+      unused: fair.quote.unused,
+    },
   ]
 
   return (
@@ -42,24 +50,27 @@ export function FundingBreakdownChart({
             Funding breakdown comparison (RM)
           </h3>
           <p className="text-xs text-[#4B5952]">
-            Donor share, sponsor match (up to half, floored), and unallocated gift ceiling.
+            Donor share, sponsor match (up to half, floored), and unallocated gift ceiling across all three strategies.
           </p>
         </div>
       </div>
 
-      <div className="h-48 w-full" aria-label="Funding breakdown bar chart comparing PawBridge Optimized and Earliest Deadline">
+      <div
+        className="h-56 w-full"
+        aria-label="Funding breakdown bar chart comparing PawBridge Optimized, Earliest Deadline, and Fair Funding"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
             margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
-            barSize={26}
+            barSize={24}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" horizontal={false} />
             <XAxis
               type="number"
               tickFormatter={(v) => `RM${v}`}
-              tick={{ fill: '#4B5952', fontSize: 12 }}
+              tick={{ fill: '#4B5952', fontSize: 11 }}
               axisLine={{ stroke: '#CFC5B4' }}
               allowDecimals={false}
             />
@@ -80,9 +91,7 @@ export function FundingBreakdownChart({
                 color: '#1A2420',
               }}
             />
-            <Legend
-              wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
-            />
+            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
             <Bar dataKey="donor" name="Donor share" stackId="a" fill="#1B4332" radius={[0, 0, 0, 0]} />
             <Bar dataKey="sponsor" name="Sponsor match" stackId="a" fill="#B45309" radius={[0, 0, 0, 0]} />
             <Bar dataKey="unused" name="Unused gift" stackId="a" fill="#E4DDD0" radius={[0, 4, 4, 0]} />

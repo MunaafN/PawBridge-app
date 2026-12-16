@@ -1,10 +1,11 @@
 import { earliest, plan, quote, type PlanQuote, type PlannerRow } from '../../../planner.mjs'
+import { fairQuote, nextSkips } from '../../../fair.mjs'
 import type { AnimalCase } from '@/data/seedCases'
 
-export { earliest, plan, quote }
+export { earliest, fairQuote, nextSkips, plan, quote }
 export type { PlanQuote, PlannerRow }
 
-export type StrategyKey = 'optimized' | 'earliest'
+export type StrategyKey = 'optimized' | 'earliest' | 'fair'
 
 export interface ComputedPlan {
   strategy: StrategyKey
@@ -25,20 +26,23 @@ export function getDeadlineWeight(daysLeft: number): number {
   return 1
 }
 
-export function computeBothPlans(
+export function computeAllPlans(
   eligibleCases: AnimalCase[],
   gift: number,
   pool: number,
-): { optimized: ComputedPlan; earliest: ComputedPlan } {
+): { optimized: ComputedPlan; earliest: ComputedPlan; fair: ComputedPlan } {
   const rows: PlannerRow[] = eligibleCases.map((c) => [c.remainingRM, c.daysLeft])
+  const skips = eligibleCases.map((c) => c.eligibleSkips ?? 0)
 
   const optQuote = quote(rows, gift, pool)
   const earQuote = earliest(rows, gift, pool)
+  const fairPlanQuote = fairQuote(rows, gift, pool, skips)
 
   const mapCases = (ids: number[]) => ids.map((id) => eligibleCases[id]).filter(Boolean)
 
   const optCases = mapCases(optQuote.ids)
   const earCases = mapCases(earQuote.ids)
+  const fairCases = mapCases(fairPlanQuote.ids)
 
   return {
     optimized: {
@@ -55,5 +59,14 @@ export function computeBothPlans(
       quote: earQuote,
       totalPoints: earCases.reduce((sum, c) => sum + getDeadlineWeight(c.daysLeft), 0),
     },
+    fair: {
+      strategy: 'fair',
+      label: 'Fair Funding',
+      cases: fairCases,
+      quote: fairPlanQuote,
+      totalPoints: fairCases.reduce((sum, c) => sum + getDeadlineWeight(c.daysLeft), 0),
+    },
   }
 }
+
+export const computeBothPlans = computeAllPlans

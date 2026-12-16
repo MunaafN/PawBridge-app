@@ -1,4 +1,4 @@
-import { AlertCircle, Check, Info, Sparkles, Timer } from 'lucide-react'
+import { AlertCircle, Check, Info, Scale, Sparkles, Timer } from 'lucide-react'
 import type { AnimalCase } from '@/data/seedCases'
 import type { ComputedPlan, StrategyKey } from '@/lib/planner'
 import { Badge } from '@/components/ui/badge'
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 interface PlanComparisonProps {
   optimized: ComputedPlan
   earliest: ComputedPlan
+  fair: ComputedPlan
   selectedStrategy: StrategyKey
   onSelectStrategy: (strategy: StrategyKey) => void
   eligibleCases: AnimalCase[]
@@ -15,9 +16,25 @@ interface PlanComparisonProps {
   requiredCaseName: string | null
 }
 
+function getFairReasons(c: AnimalCase): string[] {
+  const reasons: string[] = []
+  const skips = c.eligibleSkips ?? 0
+  if (c.daysLeft <= 2) {
+    reasons.push('Approaching deadline (≤ 2 days)')
+  }
+  if (c.remainingRM >= 80) {
+    reasons.push('Large funding requirement (≥ RM80)')
+  }
+  if (skips > 0) {
+    reasons.push(`Previously overlooked (${skips} ${skips === 1 ? 'skip' : 'skips'})`)
+  }
+  return reasons
+}
+
 export function PlanComparison({
   optimized,
   earliest,
+  fair,
   selectedStrategy,
   onSelectStrategy,
   eligibleCases,
@@ -25,7 +42,7 @@ export function PlanComparison({
   pool,
   requiredCaseName,
 }: PlanComparisonProps) {
-  const plans: ComputedPlan[] = [optimized, earliest]
+  const plans: ComputedPlan[] = [optimized, earliest, fair]
   const combinedMax = gift + Math.min(gift, pool)
   const smallestEligible =
     eligibleCases.length > 0
@@ -33,9 +50,7 @@ export function PlanComparison({
       : 0
 
   const nothingFits =
-    eligibleCases.length > 0 &&
-    optimized.quote.ids.length === 0 &&
-    earliest.quote.ids.length === 0
+    eligibleCases.length > 0 && plans.every((p) => p.quote.ids.length === 0)
 
   const minGiftNeeded =
     smallestEligible > 0
@@ -90,13 +105,14 @@ export function PlanComparison({
       )}
 
       <div
-        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-3"
         aria-live="polite"
         aria-atomic="false"
       >
         {plans.map((plan) => {
           const isSelected = selectedStrategy === plan.strategy
           const isOptimized = plan.strategy === 'optimized'
+          const isFair = plan.strategy === 'fair'
           const hasBills = plan.cases.length > 0
 
           return (
@@ -117,14 +133,18 @@ export function PlanComparison({
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
-                        'inline-flex h-8 w-8 items-center justify-center rounded-md',
+                        'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md',
                         isOptimized
                           ? 'bg-[#E8F0EB] text-[#1B4332]'
-                          : 'bg-[#FEF3C7] text-[#B45309]',
+                          : isFair
+                            ? 'bg-[#F3EDE2] text-[#1B4332]'
+                            : 'bg-[#FEF3C7] text-[#B45309]',
                       )}
                     >
                       {isOptimized ? (
                         <Sparkles className="h-4 w-4" />
+                      ) : isFair ? (
+                        <Scale className="h-4 w-4" />
                       ) : (
                         <Timer className="h-4 w-4" />
                       )}
@@ -136,7 +156,9 @@ export function PlanComparison({
                       <p className="text-xs text-[#4B5952]">
                         {isOptimized
                           ? '0/1 knapsack maximizing deadline score'
-                          : 'Greedy by shortest days remaining'}
+                          : isFair
+                            ? 'Protects ≤2d bills, then weights RM80+ & skips'
+                            : 'Greedy by shortest days remaining'}
                       </p>
                     </div>
                   </div>
@@ -165,23 +187,37 @@ export function PlanComparison({
                   </div>
 
                   {hasBills ? (
-                    <ul className="space-y-1.5">
-                      {plan.cases.map((c) => (
-                        <li
-                          key={c.id}
-                          className="flex items-center justify-between text-sm text-[#1A2420]"
-                        >
-                          <span className="font-medium">
-                            {c.name}{' '}
-                            <span className="text-xs font-normal text-[#4B5952]">
-                              ({c.daysLeft}d left)
-                            </span>
-                          </span>
-                          <span className="font-mono-code tabular-nums font-medium">
-                            RM{c.remainingRM}
-                          </span>
-                        </li>
-                      ))}
+                    <ul className="space-y-2">
+                      {plan.cases.map((c) => {
+                        const fairReasons = isFair ? getFairReasons(c) : []
+                        return (
+                          <li key={c.id} className="space-y-1 text-sm text-[#1A2420]">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium">
+                                {c.name}{' '}
+                                <span className="text-xs font-normal text-[#4B5952]">
+                                  ({c.daysLeft}d left)
+                                </span>
+                              </span>
+                              <span className="font-mono-code tabular-nums font-medium">
+                                RM{c.remainingRM}
+                              </span>
+                            </div>
+                            {fairReasons.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {fairReasons.map((reason) => (
+                                  <span
+                                    key={reason}
+                                    className="rounded bg-[#E8F0EB] px-1.5 py-0.5 text-[10px] font-medium text-[#1B4332]"
+                                  >
+                                    {reason}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </li>
+                        )
+                      })}
                     </ul>
                   ) : (
                     <p className="text-xs text-[#6E7B74]">
@@ -191,7 +227,7 @@ export function PlanComparison({
                 </div>
               </div>
 
-              <dl className="mt-4 grid w-full grid-cols-2 gap-2 border-t border-[#E4DDD0] pt-3 text-xs sm:grid-cols-4">
+              <dl className="mt-4 grid w-full grid-cols-2 gap-2 border-t border-[#E4DDD0] pt-3 text-xs">
                 <div>
                   <dt className="text-[#4B5952]">Itemized total</dt>
                   <dd className="font-mono-code tabular-nums mt-0.5 text-sm font-semibold text-[#1A2420]">
@@ -222,13 +258,13 @@ export function PlanComparison({
         })}
       </div>
 
-      {/* Plain-language explanation of 4/2/1 weights */}
+      {/* Plain-language explanation of 4/2/1 weights and Fair Funding */}
       <div className="rounded-lg border border-[#E4DDD0] bg-[#F3EDE2]/65 p-4 text-xs text-[#4B5952]">
         <div className="flex items-start gap-2.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1B4332]" />
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="font-semibold text-[#1A2420]">
-              How the 4 / 2 / 1 deadline weights work
+              How deadline weights &amp; Fair Funding work
             </p>
             <p>
               Each completed bill earns <strong className="text-[#1A2420]">4 points</strong> if due within 2 days,{' '}
@@ -236,8 +272,10 @@ export function PlanComparison({
               <strong className="text-[#1A2420]">1 point</strong> otherwise. Ties in points are broken by lower total spend, then stable list order.{' '}
               <strong className="text-[#1A2420]">
                 Scores refer only to deadlines, never medical priority or clinical severity.
-              </strong>{' '}
-              You can always choose either plan before confirming.
+              </strong>
+            </p>
+            <p>
+              <strong className="text-[#1A2420]">Fair Funding (optional):</strong> First cover as many bills due within two days as possible. Then give extra weight to bills of RM80 or more and bills skipped on earlier gifts. A skip means individually affordable but left out of a confirmed unrestricted gift in this browser. Adjusted score = deadline points + 1 for RM80+ + up to 3 eligible skips per bill, with higher spend breaking ties. This is a policy option with no claim of guaranteed fairness or clinical priority.
             </p>
           </div>
         </div>

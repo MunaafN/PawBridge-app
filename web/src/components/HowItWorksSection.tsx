@@ -49,9 +49,62 @@ const LARGE_EXPENSE_DATA = [
     countLabel: '30 / 1,375',
   },
   {
+    strategy: 'Fair Funding',
+    selectedPct: 7.9,
+    countLabel: '109 / 1,375',
+  },
+  {
     strategy: 'Earliest Deadline',
     selectedPct: 11.0,
     countLabel: '151 / 1,375',
+  },
+]
+
+const FIVE_VISITOR_DATA = [
+  {
+    policy: 'Optimized',
+    bills: 6.196,
+    urgent: 1.287,
+    large: 0.287,
+    skipped2Plus: 2.457,
+    allocatedRM: 229.504,
+    sponsorRM: 96.742,
+  },
+  {
+    policy: 'Earliest',
+    bills: 6.16,
+    urgent: 1.385,
+    large: 0.574,
+    skipped2Plus: 2.516,
+    allocatedRM: 247.085,
+    sponsorRM: 97.979,
+  },
+  {
+    policy: 'No history (ablation)',
+    bills: 6.288,
+    urgent: 1.35,
+    large: 0.564,
+    skipped2Plus: 2.26,
+    allocatedRM: 247.909,
+    sponsorRM: 98.108,
+  },
+  {
+    policy: 'No RM80+ (ablation)',
+    bills: 6.276,
+    urgent: 1.343,
+    large: 0.386,
+    skipped2Plus: 2.22,
+    allocatedRM: 239.557,
+    sponsorRM: 97.642,
+  },
+  {
+    policy: 'Fair Funding',
+    bills: 6.278,
+    urgent: 1.35,
+    large: 0.472,
+    skipped2Plus: 2.228,
+    allocatedRM: 241.983,
+    sponsorRM: 97.842,
   },
 ]
 
@@ -289,9 +342,10 @@ export function HowItWorksSection() {
                 <th className="py-2 pr-4 font-semibold">Sponsor Pool</th>
                 <th className="py-2 pr-4 font-semibold">Optimized Bills</th>
                 <th className="py-2 pr-4 font-semibold">Earliest Bills</th>
+                <th className="py-2 pr-4 font-semibold">Fair Bills</th>
                 <th className="py-2 pr-4 font-semibold">Optimized Funded</th>
                 <th className="py-2 pr-4 font-semibold">Earliest Funded</th>
-                <th className="py-2 font-semibold">Paired Points Diff (95% CI)</th>
+                <th className="py-2 font-semibold">Fair Funded</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4DDD0] font-mono-code tabular-nums text-[#1A2420]">
@@ -299,28 +353,133 @@ export function HowItWorksSection() {
                 <td className="py-2 pr-4 font-sans font-medium">RM0</td>
                 <td className="py-2 pr-4">1.774</td>
                 <td className="py-2 pr-4">1.592</td>
+                <td className="py-2 pr-4">1.732</td>
                 <td className="py-2 pr-4">RM31.596</td>
                 <td className="py-2 pr-4">RM33.878</td>
-                <td className="py-2">+0.180 (0.140, 0.220)</td>
+                <td className="py-2">RM35.009</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4 font-sans font-medium">RM10</td>
                 <td className="py-2 pr-4">2.097</td>
                 <td className="py-2 pr-4">1.861</td>
+                <td className="py-2 pr-4">2.038</td>
                 <td className="py-2 pr-4">RM40.922</td>
                 <td className="py-2 pr-4">RM43.287</td>
-                <td className="py-2">+0.209 (0.171, 0.247)</td>
+                <td className="py-2">RM44.710</td>
               </tr>
               <tr className="bg-[#E8F0EB]/45">
                 <td className="py-2 pr-4 font-sans font-semibold">RM50</td>
                 <td className="py-2 pr-4 font-semibold">2.743</td>
                 <td className="py-2 pr-4">2.216</td>
+                <td className="py-2 pr-4">2.530</td>
                 <td className="py-2 pr-4">RM67.214</td>
                 <td className="py-2 pr-4">RM71.062</td>
-                <td className="py-2">+0.534 (0.463, 0.606)</td>
+                <td className="py-2">RM72.640</td>
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Dedicated Fair Funding & Five-Visitor Sequential Study */}
+      <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-6">
+        <div>
+          <Badge variant="amber" className="mb-1.5">
+            Synthetic Five-Visitor Study • Distinct from Single-Gift Tables (Seeds 9000–9999)
+          </Badge>
+          <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            5. Fair Funding &amp; five consecutive donor simulation
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5952]">
+            Fair Funding (implemented in <span className="font-mono-code">fair.mjs</span>) protects urgent bills first (801 pts per bill due ≤ 2 days), then maximizes adjusted score (<span className="font-mono-code">4/2/1</span> deadline pts + <span className="font-mono-code">1</span> for <span className="font-mono-code">RM80+</span> + up to <span className="font-mono-code">3</span> eligible skips), breaking ties by higher spend. In 1,000 synthetic five-visitor sequences (12 bills, RM100 initial pool, RM10–75 gifts), each policy sees identical initial bills but its own remaining pool and cases.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              5-visitor mean: RM80+ bills completed vs. bills open after 2+ skips
+            </h4>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={FIVE_VISITOR_DATA} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="policy" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 3]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v, name) => [Number(v).toFixed(3), String(name)]}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="large" name="RM80+ bills completed" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="skipped2Plus" name="Still open after 2+ skips" fill="#B45309" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              5-visitor mean: total bills completed across policies &amp; ablations
+            </h4>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={FIVE_VISITOR_DATA} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="policy" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[5.8, 6.4]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v) => [Number(v).toFixed(3), 'Bills completed']}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Bar dataKey="bills" name="Bills completed" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#E4DDD0] text-[#4B5952]">
+                <th className="py-2 pr-3 font-semibold">Policy (5 Visitors)</th>
+                <th className="py-2 pr-3 font-semibold">Bills</th>
+                <th className="py-2 pr-3 font-semibold">Due ≤ 2d</th>
+                <th className="py-2 pr-3 font-semibold">RM80+ Bills</th>
+                <th className="py-2 pr-3 font-semibold">Open ≥ 2 Skips</th>
+                <th className="py-2 pr-3 font-semibold">RM Allocated</th>
+                <th className="py-2 font-semibold">Sponsor Used</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4DDD0] font-mono-code tabular-nums text-[#1A2420]">
+              {FIVE_VISITOR_DATA.map((row) => (
+                <tr key={row.policy} className={row.policy === 'Fair Funding' ? 'bg-[#E8F0EB]/45 font-semibold' : ''}>
+                  <td className="py-2 pr-3 font-sans">{row.policy}</td>
+                  <td className="py-2 pr-3">{row.bills.toFixed(3)}</td>
+                  <td className="py-2 pr-3">{row.urgent.toFixed(3)}</td>
+                  <td className="py-2 pr-3">{row.large.toFixed(3)}</td>
+                  <td className="py-2 pr-3">{row.skipped2Plus.toFixed(3)}</td>
+                  <td className="py-2 pr-3">RM{row.allocatedRM.toFixed(3)}</td>
+                  <td className="py-2">RM{row.sponsorRM.toFixed(3)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-md border border-[#E4DDD0] bg-[#FAF7F2] p-3.5 text-xs leading-relaxed text-[#4B5952] space-y-1.5">
+          <p className="font-semibold text-[#1A2420]">
+            Statistical confidence intervals &amp; ablation interpretation (synthetic)
+          </p>
+          <p>
+            <strong className="text-[#1A2420]">Fair minus Optimized (paired 95% CI):</strong>{' '}
+            +0.082 bills [0.057, 0.107], +0.063 due ≤ 2d [0.046, 0.080], +0.185 RM80+ bills [0.157, 0.213], −0.229 still open after 2+ skips [−0.283, −0.175], +RM12.479 allocated [10.998, 13.961].
+          </p>
+          <p>
+            <strong className="text-[#1A2420]">Ablation uncertainty (Fair minus No history):</strong>{' '}
+            Removing the skip-history bonus gives 2.260 open ≥ 2 skips vs 2.228 for Fair (difference −0.032, 95% CI [−0.065, 0.001]). Because the interval crosses zero, this synthetic experiment cannot reliably attribute the overall improvement to the history term alone. No allocation strategy performs best across every metric, and no real-world donation increase is claimed.
+          </p>
         </div>
       </div>
 

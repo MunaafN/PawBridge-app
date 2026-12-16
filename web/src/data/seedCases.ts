@@ -23,6 +23,7 @@ export interface AnimalCase {
   invoiceDateLabel: string
   invoiceLines: MockInvoiceLine[]
   status: CaseStatus
+  eligibleSkips?: number
 }
 
 /**
@@ -53,6 +54,7 @@ export const SEED_CASES: AnimalCase[] = [
       { description: 'Oral antibiotic course (mock)', amountRM: 13 },
     ],
     status: 'open',
+    eligibleSkips: 0,
   },
   {
     id: 'case-luna',
@@ -73,6 +75,7 @@ export const SEED_CASES: AnimalCase[] = [
       { description: 'Topical ear drops (mock)', amountRM: 8 },
     ],
     status: 'open',
+    eligibleSkips: 0,
   },
   {
     id: 'case-pepper',
@@ -93,5 +96,6 @@ export const SEED_CASES: AnimalCase[] = [
       { description: 'Antiseptic skin shampoo (mock)', amountRM: 11 },
     ],
     status: 'open',
+    eligibleSkips: 0,
   },
 ]

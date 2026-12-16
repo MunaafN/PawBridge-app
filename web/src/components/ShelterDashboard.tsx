@@ -123,6 +123,7 @@ export function ShelterDashboard({
       invoiceDateLabel: 'Submitted in Sandbox',
       invoiceLines: [{ description: `${cleanExpense} (mock)`, amountRM: remainingRM }],
       status: 'pending',
+      eligibleSkips: 0,
     }
 
     onAddCase(created)
