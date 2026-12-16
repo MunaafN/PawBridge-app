@@ -711,10 +711,8 @@ export function App() {
         </a>
         {/* Top Simulation Banner */}
         <div className="no-print border-b border-[#E4DDD0] bg-[#1B4332] px-4 py-2 text-center text-xs font-medium text-[#FAF7F2]">
-          <span>Simulation • no money moves</span>
-          <span className="mx-2 text-[#FDE68A]/70">•</span>
           <span className="text-[#E8F0EB]">
-            Simulation — No real money is transferred. Local browser state only; fictional cases and balances.
+            Simulation only. No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional.
           </span>
         </div>
 
@@ -1354,10 +1352,10 @@ export function App() {
           <div className="mx-auto flex max-w-5xl flex-col gap-3">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <p className="font-medium text-[#1A2420]">
-                PawBridge • Simulation • No real money is transferred
+                PawBridge • Simulation only
               </p>
               <p>
-                Local browser state only. All animals, shelters, invoices, balances, and receipts are fictional.
+                Simulation only. No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E4DDD0] pt-3">
