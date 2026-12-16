@@ -3,16 +3,11 @@ import { MotionConfig, motion } from 'framer-motion'
 import {
   AlertTriangle,
   ArrowRight,
-  BookOpen,
-  Building2,
-  Calculator,
   CheckCircle2,
   Lock,
-  Receipt,
   RotateCcw,
   ShieldAlert,
   Users,
-  Wallet,
 } from 'lucide-react'
 import type { AnimalCase, CaseStatus } from '@/data/seedCases'
 import {
@@ -45,7 +40,8 @@ import {
   type PersistedState,
   type PreferenceState,
 } from '@/lib/storage'
-import { PawBridgeLogo } from '@/components/AnimalIllustration'
+import { PawPrint } from 'lucide-react'
+import { CareGallery } from '@/components/CareGallery'
 import { CaseCard } from '@/components/CaseCard'
 import { CommunityChallenges } from '@/components/CommunityChallenges'
 import { FundingBreakdownChart } from '@/components/FundingBreakdownChart'
@@ -82,6 +78,7 @@ type RouteTab =
   | 'how-it-works'
 
 interface ReviewSnapshot {
+  previousSelection?: string | null
   snapshotId: string
   revision: number
   gift: number
@@ -327,6 +324,7 @@ export function App() {
     nextChallengeId: string | null = null,
     nextSectionId: string | null = null,
   ) => {
+    if (!nextSectionId) document.documentElement.scrollTop = 0
     if (target === 'challenge') {
       window.location.hash = nextChallengeId ? `#/challenge/${nextChallengeId}` : '#/challenge'
       setRoute('challenge')
@@ -466,7 +464,15 @@ export function App() {
     }))
   }
 
-  const handleReviewRecommendedBill = (animalCase: AnimalCase) => {
+  const cancelReview = () => {
+    if (reviewSnapshot?.previousSelection !== undefined && !reviewError && reviewSnapshot.revision === revision) {
+      setRequiredCaseId(reviewSnapshot.previousSelection)
+    }
+    setReviewSnapshot(null)
+    setReviewError(null)
+  }
+
+  const handleReviewRecommendedBill = (animalCase: AnimalCase, fromGallery = false) => {
     if (!inputsValid) return
     setRequiredCaseId(animalCase.id)
     const restrictedPlans = computeAllPlans(
@@ -484,6 +490,7 @@ export function App() {
       pool: poolValidation.value as number,
       strategy: chosenPlan.strategy,
       eligibleCaseIds: [animalCase.id],
+      previousSelection: fromGallery ? requiredCaseId : undefined,
       plan: chosenPlan,
     })
   }
@@ -787,6 +794,7 @@ export function App() {
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAF7F2] text-[#1A2420]">
         <a
           href="#main-content"
+          onClick={e=>{e.preventDefault(); document.getElementById('main-content')?.focus()}}
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#1B4332] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
         >
           Skip to main content
@@ -798,137 +806,19 @@ export function App() {
           </span>
         </div>
 
-        {/* Navigation Header */}
-        <header className="no-print sticky top-0 z-30 border-b border-[#E4DDD0] bg-[#FAF7F2]/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <a
-              href="#/planner"
-              onClick={(e) => {
-                e.preventDefault()
-                navigate('planner')
-              }}
-              className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]"
-            >
-              <PawBridgeLogo className="h-8 w-8 shrink-0" />
-              <div>
-                <span className="font-display text-lg font-semibold tracking-tight text-[#1A2420]">
-                  PawBridge
-                </span>
-                <span className="ml-2 hidden rounded border border-[#F59E0B]/40 bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E] sm:inline-block">
-                  Simulation
-                </span>
-              </div>
-            </a>
-
-            <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-              <button
-                type="button"
-                aria-current={route === 'planner' ? 'page' : undefined}
-                onClick={() => navigate('planner')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'planner'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <Calculator className="h-3.5 w-3.5" />
-                <span>Planner</span>
-              </button>
-
-              <button
-                type="button"
-                aria-current={route === 'challenge' ? 'page' : undefined}
-                onClick={() => navigate('challenge')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'challenge'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <Users className="h-3.5 w-3.5" />
-                <span>Challenges</span>
-              </button>
-
-              <button
-                type="button"
-                aria-current={route === 'shelter' ? 'page' : undefined}
-                onClick={() => navigate('shelter')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'shelter'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <Building2 className="h-3.5 w-3.5" />
-                <span>Shelter</span>
-                {pendingCount > 0 && (
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 py-0.2 text-[10px] font-semibold',
-                      route === 'shelter'
-                        ? 'bg-[#FDE68A] text-[#1A2420]'
-                        : 'bg-[#FEF3C7] text-[#92400E]',
-                    )}
-                  >
-                    {pendingCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                aria-current={route === 'sponsor' ? 'page' : undefined}
-                onClick={() => navigate('sponsor')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'sponsor'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <Wallet className="h-3.5 w-3.5" />
-                <span>Sponsor</span>
-              </button>
-
-              <button
-                type="button"
-                aria-current={route === 'receipts' ? 'page' : undefined}
-                onClick={() => navigate('receipts')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'receipts'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <Receipt className="h-3.5 w-3.5" />
-                <span>Receipts ({receipts.length})</span>
-              </button>
-
-              <button
-                type="button"
-                aria-current={route === 'how-it-works' ? 'page' : undefined}
-                onClick={() => navigate('how-it-works')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
-                  route === 'how-it-works'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
-                )}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Methodology</span>
-                <span className="sm:hidden">Method</span>
-              </button>
+        <header className="pb-header no-print">
+          <div className="pb-wrap">
+            <a href="#/planner" onClick={e=>{e.preventDefault();navigate('planner')}}><PawPrint fill="currentColor" aria-hidden="true"/>PawBridge</a>
+            <nav aria-label="Main navigation">
+              {([['planner','Planner'],['challenge','Challenges'],['shelter','Shelter'],['receipts','Receipts ('+receipts.length+')'],['how-it-works','Methodology'],['sponsor','Sponsor']] as const).map(([key,label])=>
+                <button key={key} type="button" onClick={()=>navigate(key)} aria-current={route===key?'page':undefined}>
+                  {label}{key==='shelter' && pendingCount>0 && <span> ({pendingCount})</span>}
+                </button>)}
             </nav>
           </div>
         </header>
 
-        {/* Main Content */}
-        <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main id="main-content" tabIndex={-1} className={route==='planner'?'pb-wrap flex-1 py-8':'mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8'}>
           <div className="sr-only" aria-live="polite">
             {activePlan && inputsValid
               ? `Active plan ${activePlan.label}: ${activePlan.cases.length} ${activePlan.cases.length === 1 ? 'bill' : 'bills'}, total RM${activePlan.quote.total}, donor RM${activePlan.quote.donor}, sponsor match RM${activePlan.quote.match}, unused gift RM${activePlan.quote.unused}.`
@@ -1063,15 +953,19 @@ export function App() {
               transition={{ duration: 0.2 }}
               className="space-y-8"
             >
+              <CareGallery cases={openCases} gift={giftInput} ceiling={giftValidation.value}
+                pool={poolValidation.value} onGift={setGiftInput} review={pet => handleReviewRecommendedBill(pet, true)}
+                invoice={setInvoiceCase} challenges={()=>navigate('challenge')} />
+
               {/* Workspace Header */}
               <section className="flex flex-col justify-between gap-4 border-b border-[#E4DDD0] pb-6 sm:flex-row sm:items-end">
                 <div className="max-w-2xl">
                   <Badge variant="amber" className="mb-2.5">
                     Simulation • no money moves
                   </Badge>
-                  <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1A2420] sm:text-4xl">
-                    What can RM20 finish today?
-                  </h1>
+                  <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1A2420] sm:text-4xl">
+                    What can RM{giftValidation.value ?? '…'} finish today?
+                  </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#4B5952] sm:text-base">
                     Set your gift ceiling and demo sponsor balance to compare how PawBridge’s deadline-weighted optimizer and earliest-deadline sorting complete whole fictional shelter bills.
                   </p>
@@ -1113,7 +1007,7 @@ export function App() {
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2
-                      id="budget-inputs-heading"
+                      id="budget-inputs-heading" tabIndex={-1}
                       className="font-display text-lg font-semibold text-[#1A2420]"
                     >
                       Donation budget &amp; sponsor matching
@@ -1488,10 +1382,7 @@ export function App() {
         <Dialog
           open={Boolean(reviewSnapshot)}
           onOpenChange={(open) => {
-            if (!open) {
-              setReviewSnapshot(null)
-              setReviewError(null)
-            }
+            if (!open) cancelReview()
           }}
         >
           <DialogContent>
@@ -1566,10 +1457,7 @@ export function App() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => {
-                  setReviewSnapshot(null)
-                  setReviewError(null)
-                }}
+                onClick={cancelReview}
               >
                 Cancel
               </Button>
