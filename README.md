@@ -1,0 +1,68 @@
+# PawBridge — Intelligent Donation Planner (Simulation)
+
+> **Simulation • no money moves.**  
+> PawBridge is a local browser simulation built for the **Kaggle PetFinder.my AI Fur Good Research Hackathon**. All animals, shelters, invoices, sponsor balances, and receipts are 100% fictional. No real money is collected or transferred, and PetFinder.my is never scraped or queried.
+
+## Overview
+
+When a shelter has multiple outstanding bills and a donor offers a capped gift alongside a matching sponsor pool, simple sorting can leave urgent or combinable bills unfinished. PawBridge lets donors compare:
+
+1. **PawBridge Optimized (`quote`)**: A 0/1 knapsack optimizer in [`planner.mjs`](planner.mjs) that maximizes total deadline points (`4` pts if due within 2 days, `2` pts within 7 days, `1` pt otherwise; ties broken by lower total spend, then stable list order).
+2. **Earliest Deadline (`earliest`)**: A greedy baseline that funds bills in ascending order of days remaining.
+
+Scores refer **only to deadlines**, never medical priority or clinical severity. Spare gift capacity is never silently allocated.
+
+## Setup & Local Commands
+
+Prerequisites: **Node.js 22+** (tested on Node `v26.15.0` and npm `11.21.3`). No API keys or external services are required.
+
+```bash
+# 1. Run core optimizer parity, validation, and sponsor-match tests
+node test.mjs
+
+# 2. Install frontend dependencies (from repository root)
+npm ci --prefix web
+
+# 3. Start local development server
+npm run dev --prefix web
+
+# 4. Run automated frontend interaction tests
+npm test --prefix web
+
+# 5. Run linter and production build
+npm run lint --prefix web
+npm run build --prefix web
+
+# 6. Preview production build locally
+npm run preview --prefix web -- --port 4173 --strictPort
+```
+
+## Demo Walkthrough
+
+1. **Donor Planner (`#/planner`)**: Opens with `"What can RM20 finish today?"`, gift ceiling `RM20` (`RM1–1,000`), demo sponsor balance `RM20` (`RM0–1,000`), and three seeded fictional cases (**Milo** `RM35` due in 1 day, **Luna** `RM20` due in 2 days, **Pepper** `RM20` due in 2 days).
+2. **Compare Plans**: With defaults (`RM20` + `RM20`), **PawBridge Optimized** completes **Luna + Pepper** (`RM40` total: `RM20` donor, `RM20` sponsor match, `RM0` unused), whereas **Earliest Deadline** completes **Milo** (`RM35` total: `RM18` donor, `RM17` sponsor match, `RM2` unused).
+3. **Require Specific Bill**: Toggle **Require this bill** on any open case to filter the planner to that bill alone.
+4. **Two-Step Review & Confirmation**: Click **Review simulated gift**, verify the recomputed quote, and click **Confirm simulation** to deduct only the sponsor match from the pool, mark selected bills as funded, lock pool editing until reset, and save an itemized receipt in `localStorage`.
+5. **Shelter Sandbox (`#/shelter`)**: Submit new fictional cases (starts `pending`), enforce unique invoice IDs and `100`-case limits, and test demo reviewer approval (`open`) or exclusion (`overdue` / `flagged`).
+6. **Sponsor View (`#/sponsor`) & Receipts (`#/receipts`)**: Inspect starting pool, match used, remaining balance, funded items ledger, printable receipts, and opt-in anonymized share text.
+7. **Methodology (`#/how-it-works`)**: Review the 0/1 knapsack rules and synthetic benchmark tradeoffs from [`results.txt`](results.txt).
+
+## Attribution & Data Provenance
+
+- **Competition**: [Kaggle PetFinder.my AI Fur Good Research Hackathon](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview)
+- **Optimization & Evaluation Source**: [`planner.mjs`](planner.mjs), [`model.py`](model.py), [`evaluate.py`](evaluate.py), [`PawBridge.ipynb`](PawBridge.ipynb), [`fixtures.json`](fixtures.json), and [`results.txt`](results.txt).
+- **Data Provenance**: All case data (`Milo`, `Luna`, `Pepper`), shelter names, and invoice line items are fictional. Benchmark comparisons in [`results.txt`](results.txt) are generated from synthetic random scenarios (`12` bills, budgets `RM20–150`, verified against `30` exhaustive checks). No real PetFinder.my listings or donor records are used.
+
+## Limitations & Cost Assumptions
+
+- **Local Browser State Only**: All approvals, sponsor pools, and receipts live in `localStorage` (`pawbridge.sim.v2`). There are no shared balances, server-side reservations, or genuine shelter verification.
+- **No Real Payments**: No card inputs, payment processors, or paid APIs are integrated.
+- **Synthetic Benchmarks**: Simulation averages (`6.217` vs `5.753` points at max gap `RM120`) measure the model's own deadline objective on synthetic data and do not establish real-world donor conversion or animal outcomes.
+- **Cost Assumptions**: All optimization runs client-side in JavaScript with zero per-request inference cost. Static hosting cost is limited to serving `web/dist`.
+
+## Verified Command Outcomes
+
+- `node test.mjs` → `Parity, validation and sponsor checks passed` (exit code `0`)
+- `npm test --prefix web` → `1` test file, `6` tests passed (`App.test.tsx`, exit code `0`)
+- `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
+- `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+web/node_modules/
+
+# Build outputs
+dist/
+web/dist/
+.next/
+.vite/
+__pycache__/
+*.tsbuildinfo
+web/node_modules/.tmp/
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*secret*
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

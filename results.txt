@@ -1,0 +1,17 @@
+30 exhaustive checks passed
+Max gap 120 | points, completions, due within 2 days completed, large bills completed, RM committed
+Smallest [5.253, 2.998, 0.385, 0, 64.546]
+Earliest [5.753, 2.328, 0.81, 0.169, 74.489]
+Ratio [6.108, 2.875, 0.678, 0.023, 68.418]
+PawBridge [6.217, 2.782, 0.751, 0.05, 70.27]
+Strict wins over ratio 94
+Example with fewer urgent closures than earliest-first
+([(19, 2), (37, 3), (20, 6), (67, 1), (63, 12), (64, 13), (24, 1), (10, 10), (41, 5), (16, 14), (112, 9), (14, 7)], 149, [[7, 11, 9, 0, 2, 6, 1], [3, 6, 0, 1], [0, 6, 11, 2, 7, 9, 1], [0, 1, 2, 6, 7, 9, 11]], [[16, 7, 2, 0, 140], [14, 4, 3, 0, 147], [16, 7, 2, 0, 140], [16, 7, 2, 0, 140]])
+Max gap 250 | points, completions, due within 2 days completed, large bills completed, RM committed
+Smallest [3.449, 1.971, 0.255, 0.033, 57.708]
+Earliest [3.752, 1.707, 0.433, 0.212, 67.358]
+Ratio [3.858, 1.942, 0.373, 0.074, 60.786]
+PawBridge [3.944, 1.901, 0.413, 0.104, 62.818]
+Strict wins over ratio 68
+Example with fewer urgent closures than earliest-first
+([(93, 1), (63, 8), (8, 4), (243, 10), (87, 11), (5, 13), (58, 9), (233, 13), (84, 11), (43, 10), (23, 7), (228, 1)], 98, [[5, 2, 10, 9], [0, 5], [2, 5, 10, 9], [2, 5, 9, 10]], [[6, 4, 0, 0, 79], [5, 2, 1, 1, 98], [6, 4, 0, 0, 79], [6, 4, 0, 0, 79]])

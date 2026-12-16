@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-ivory: #faf7f2;
+    --bg-linen: #f3ede2;
+    --bg-card: #ffffff;
+    --ink: #1a2420;
+    --ink-muted: #4b5952;
+    --ink-subtle: #6e7b74;
+    --forest: #1b4332;
+    --forest-hover: #143326;
+    --forest-soft: #e8f0eb;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --amber-border: #f59e0b;
+    --border: #e4ddd0;
+    --border-strong: #cfc5b4;
+    --danger: #991b1b;
+    --danger-soft: #fef2f2;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--bg-ivory);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-ivory);
+    color: var(--ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Fraunces", Georgia, Cambria, serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
