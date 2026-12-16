@@ -1,0 +1,1 @@
+{"name":"pawbridge-qa","private":true,"version":"1.0.0","type":"module","dependencies":{"axe-core":"4.10.3","lighthouse":"12.8.2","playwright":"1.56.1"},"scripts":{"test":"node checks.mjs && node lab.mjs && node browser.mjs && node report.mjs","quick":"node checks.mjs && node browser.mjs"}}

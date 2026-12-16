@@ -344,14 +344,6 @@ export function CareGallery({
                     className="care-mini"
                     key={p.id}
                     onClick={() => select(p)}
-                    aria-label={
-                      p.name +
-                      ', View care, ' +
-                      due(p) +
-                      ', RM' +
-                      cost(p) +
-                      ' donor share'
-                    }
                   >
                     {portrait(p)}
                     <span className="care-mini-detail">

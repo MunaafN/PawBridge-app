@@ -1,0 +1,42 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "files": [
+    {
+      "file": "care-portraits.webp",
+      "bytes": 258278,
+      "gzip": 258376,
+      "sha256": "fabe4f954c51f73541db23b0c9cfbfe318114be15bc925ce8c98bf4e45efed7f"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 9522,
+      "gzip": 1490,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "file": "icons.svg",
+      "bytes": 5031,
+      "gzip": 2104,
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    },
+    {
+      "file": "index.html",
+      "bytes": 440,
+      "gzip": 304,
+      "sha256": "35a1dca97838697d969246ba71e0f0a8d186a70eb3a71e69f5d63fc26402c1e3"
+    },
+    {
+      "file": "index-B2v_7aMt.css",
+      "bytes": 42615,
+      "gzip": 9167,
+      "sha256": "aab11ef8b96899d3789df960fe4cb2b28dacdd3601b374901cbd5a4c49fd7f58"
+    },
+    {
+      "file": "index-CWJ-o_qf.js",
+      "bytes": 1100427,
+      "gzip": 320679,
+      "sha256": "d8886eeb0aeef5d6779e297e961eaf24fc2507dfbe694a03626ad54967ad359a"
+    }
+  ]
+}

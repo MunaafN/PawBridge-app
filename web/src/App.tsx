@@ -851,7 +851,7 @@ export function App() {
               className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7]/70 px-4 py-3 text-xs text-[#1A2420]"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#964509]" />
                 <span>
                   A newer simulation schema was detected in browser storage. Existing saved data was preserved untouched and will not be overwritten.
                 </span>
@@ -872,7 +872,7 @@ export function App() {
               className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7]/70 px-4 py-3 text-xs text-[#1A2420]"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#964509]" />
                 <span>
                   Corrupt or inconsistent local browser storage was detected and safely reset to default demo cases.
                 </span>
@@ -893,7 +893,7 @@ export function App() {
               className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#CFC5B4] bg-[#F3EDE2] px-4 py-3 text-xs text-[#1A2420]"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#964509]" />
                 <span>{storageWarning}</span>
               </div>
               <button
@@ -1075,7 +1075,7 @@ export function App() {
                         {giftValidation.error}
                       </p>
                     ) : (
-                      <p id="gift-ceiling-help" className="mt-1.5 text-xs text-[#6E7B74]">
+                      <p id="gift-ceiling-help" className="mt-1.5 text-xs text-[#56665C]">
                         Maximum donor contribution for this simulation.
                       </p>
                     )}
@@ -1129,7 +1129,7 @@ export function App() {
                             className={cn(
                               'rounded border px-2 py-0.5 font-mono-code text-xs transition-colors cursor-pointer',
                               poolInput === String(preset)
-                                ? 'border-[#B45309] bg-[#FEF3C7] font-semibold text-[#92400E]'
+                                ? 'border-[#964509] bg-[#FEF3C7] font-semibold text-[#92400E]'
                                 : 'border-[#E4DDD0] bg-[#FAF7F2] text-[#4B5952] hover:border-[#CFC5B4]',
                             )}
                           >
@@ -1148,7 +1148,7 @@ export function App() {
                         {poolValidation.error}
                       </p>
                     ) : (
-                      <p id="sponsor-pool-help" className="mt-1.5 text-xs text-[#6E7B74]">
+                      <p id="sponsor-pool-help" className="mt-1.5 text-xs text-[#56665C]">
                         {hasConfirmedOnce
                           ? `Pool editing is locked after your first confirmation (started at RM${startingPool}). Reset demo to edit.`
                           : 'Simulated matching pool available before confirmation.'}
@@ -1282,7 +1282,7 @@ export function App() {
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex items-center gap-2">
-                        <ShieldAlert className="h-4 w-4 text-[#B45309]" />
+                        <ShieldAlert className="h-4 w-4 text-[#964509]" />
                         <span className="text-xs font-semibold uppercase tracking-wide text-[#92400E]">
                           Step 1 of 2 • Review before confirming (no money moves)
                         </span>
@@ -1294,7 +1294,7 @@ export function App() {
                             RM{activePlan.quote.donor}
                           </span>{' '}
                           donor +{' '}
-                          <span className="font-mono-code font-semibold text-[#B45309]">
+                          <span className="font-mono-code font-semibold text-[#964509]">
                             RM{activePlan.quote.match}
                           </span>{' '}
                           sponsor match ={' '}
@@ -1429,7 +1429,7 @@ export function App() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#4B5952]">Sponsor match deducted from pool</span>
-                    <span className="font-mono-code tabular-nums font-semibold text-[#B45309]">
+                    <span className="font-mono-code tabular-nums font-semibold text-[#964509]">
                       RM{reviewSnapshot.plan.quote.match}
                     </span>
                   </div>

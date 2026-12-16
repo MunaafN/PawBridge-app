@@ -121,7 +121,7 @@ export function ReceiptView({
         </div>
         <div>
           <p className="text-xs text-[#4B5952]">Cumulative sponsor match</p>
-          <p className="font-mono-code tabular-nums mt-0.5 text-lg font-semibold text-[#B45309]">
+          <p className="font-mono-code tabular-nums mt-0.5 text-lg font-semibold text-[#964509]">
             RM{totalMatchAll}
           </p>
         </div>
@@ -197,7 +197,7 @@ export function ReceiptView({
                 </div>
                 <div>
                   <dt className="text-[#4B5952]">Sponsor match used</dt>
-                  <dd className="font-mono-code tabular-nums mt-0.5 text-base font-semibold text-[#B45309]">
+                  <dd className="font-mono-code tabular-nums mt-0.5 text-base font-semibold text-[#964509]">
                     RM{receipt.sponsorMatch}
                   </dd>
                 </div>
@@ -265,7 +265,7 @@ export function ReceiptView({
                 )}
               </div>
 
-              <p className="mt-3 text-xs text-[#6E7B74]">
+              <p className="mt-3 text-xs text-[#56665C]">
                 Fictional demonstration receipt saved locally in your browser. No real payment was processed, no card details were collected, and no shared balances exist.
               </p>
             </article>

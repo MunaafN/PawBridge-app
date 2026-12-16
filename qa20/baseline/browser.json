@@ -1,0 +1,288 @@
+[
+  {
+    "width": 320,
+    "height": 740,
+    "browser": "131.0.6778.0",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [],
+    "outside": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "browser": "131.0.6778.0",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [
+      {
+        "view": "Planner",
+        "version": "4.10.3",
+        "passedRules": 30,
+        "manualReview": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  "#gift-ceiling-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  "#sponsor-pool-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  ".mt-1.text-sm > .text-\\[\\#B45309\\].font-mono-code.font-semibold"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.3 (foreground color: #b45309, background color: #f3ede2, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "view": "Review",
+        "version": "4.10.3",
+        "passedRules": 25,
+        "manualReview": [
+          "aria-hidden-focus",
+          "color-contrast"
+        ],
+        "violations": [
+          {
+            "id": "aria-prohibited-attr",
+            "impact": "serious",
+            "help": "Elements must only use permitted ARIA attributes",
+            "nodes": [
+              {
+                "target": [
+                  ".h-56"
+                ],
+                "reason": "Fix all of the following:\n  aria-label attribute cannot be used on a div with no valid role attribute."
+              }
+            ]
+          },
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  "#gift-ceiling-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  "#sponsor-pool-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  ".mt-1 > .text-\\[\\#B45309\\].font-mono-code.font-semibold"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.3 (foreground color: #b45309, background color: #f3ede2, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "view": "Receipts",
+        "version": "4.10.3",
+        "passedRules": 20,
+        "manualReview": [],
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  ".mt-3"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "outside": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "browser": "131.0.6778.0",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [],
+    "outside": []
+  },
+  {
+    "width": 1440,
+    "height": 960,
+    "browser": "131.0.6778.0",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [
+      {
+        "view": "Planner",
+        "version": "4.10.3",
+        "passedRules": 30,
+        "manualReview": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  "#gift-ceiling-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  "#sponsor-pool-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  ".mt-1.text-sm > .text-\\[\\#B45309\\].font-mono-code.font-semibold"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.3 (foreground color: #b45309, background color: #f3ede2, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "view": "Review",
+        "version": "4.10.3",
+        "passedRules": 25,
+        "manualReview": [
+          "aria-hidden-focus",
+          "color-contrast"
+        ],
+        "violations": [
+          {
+            "id": "aria-prohibited-attr",
+            "impact": "serious",
+            "help": "Elements must only use permitted ARIA attributes",
+            "nodes": [
+              {
+                "target": [
+                  ".h-56"
+                ],
+                "reason": "Fix all of the following:\n  aria-label attribute cannot be used on a div with no valid role attribute."
+              }
+            ]
+          },
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  "#gift-ceiling-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  "#sponsor-pool-help"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              },
+              {
+                "target": [
+                  ".mt-1 > .text-\\[\\#B45309\\].font-mono-code.font-semibold"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.3 (foreground color: #b45309, background color: #f3ede2, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "view": "Receipts",
+        "version": "4.10.3",
+        "passedRules": 20,
+        "manualReview": [],
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  ".mt-3"
+                ],
+                "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4.42 (foreground color: #6e7b74, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "outside": []
+  }
+]

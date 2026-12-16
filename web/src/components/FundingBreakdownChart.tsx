@@ -57,6 +57,7 @@ export function FundingBreakdownChart({
 
       <div
         className="h-56 w-full"
+        role="group"
         aria-label="Funding breakdown bar chart comparing PawBridge Optimized, Earliest Deadline, and Fair Funding"
       >
         <ResponsiveContainer width="100%" height="100%">
