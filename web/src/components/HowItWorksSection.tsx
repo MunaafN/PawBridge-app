@@ -11,6 +11,27 @@ import {
 } from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import CostExplorer from '@/economics/CostExplorer'
+import { UrgentSlotExperiment } from '@/components/UrgentSlotExperiment'
+import robustnessResults from '../../../robustness-results.json'
+
+const ROBUSTNESS_SCENARIOS = [
+  { key: 'Historical species mix', label: 'Historical species mix' },
+  { key: 'Higher costs', label: 'RM5–250 gaps' },
+  { key: 'Missing species', label: '40% species masking' },
+  { key: 'Few dogs', label: '10% dog probability' },
+] as const
+
+const ROBUSTNESS_CHART_DATA = ROBUSTNESS_SCENARIOS.map(({ key, label }) => {
+  const s = robustnessResults.scenarios[key]
+  return {
+    scenario: label,
+    deadlineHit: s.preference.deadline,
+    rankerHit: s.preference.ranker,
+    prefFirstHit: s.explicitPreference,
+    rankerUrgent: s.urgent.ranker,
+    slotUrgent: s.slotUrgent,
+  }
+})
 
 const BASELINE_SCORE_DATA = [
   { strategy: 'Smallest First', score: 5.253 },
@@ -760,6 +781,141 @@ export function HowItWorksSection() {
           <strong className="text-[#1A2420]">Limitations &amp; review workload:</strong>{' '}
           These seeded scenarios deliberately create collisions and edits and cannot predict real-world fraud rates. With 10 planted repeats, expanding from normalized to assisted screening adds 12 distinct-bill reviews for 1 more true repeat caught. Weaker matches are shown below stronger ones, and human reviewers remain free to leave uncertain cases pending or flag them.
         </p>
+      </div>
+
+      {/* 10. Interactive Urgent-Slot Experiment (Step 18) */}
+      <section
+        id="urgent-experiment"
+        tabIndex={-1}
+        aria-label="Which bills are easy to miss?"
+        className="scroll-mt-20 focus:outline-none"
+      >
+        <UrgentSlotExperiment />
+      </section>
+
+      {/* 11. Model Robustness Dashboard & Independent Allocation Check (Step 18) */}
+      <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-6">
+        <div>
+          <Badge variant="amber" className="mb-1.5">
+            Synthetic Robustness Study • 2,000 Boards per Scenario (robustness-results.json)
+          </Badge>
+          <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            9. Model Robustness, Historical Calibration &amp; Exhaustive Solver Check
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5952]">
+            Calibrated using only the species ratio from the{' '}
+            <a
+              href="https://www.kaggle.com/competitions/petfinder-adoption-prediction/data"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#1B4332] underline"
+            >
+              PetFinder Adoption Prediction training set
+            </a>{' '}
+            ({(robustnessResults.dogs + robustnessResults.cats).toLocaleString('en-US')} profiles:{' '}
+            <strong className="text-[#1A2420]">{robustnessResults.dogs.toLocaleString('en-US')} dogs</strong> and{' '}
+            <strong className="text-[#1A2420]">{robustnessResults.cats.toLocaleString('en-US')} cats</strong>, matching{' '}
+            <a
+              href="https://file.techscience.com/uploads/attached/file/20200820/20200820022255_19797.pdf#page=9"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#1B4332] underline"
+            >
+              Table 2
+            </a>
+            ). All expenses, deadlines, sponsor budgets, and preferences remain synthetic; no adoption fees represent veterinary costs.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              Preference hit rate (%) across 4 synthetic scenarios
+            </h4>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ROBUSTNESS_CHART_DATA} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="scenario" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v, name) => [`${Number(v).toFixed(2)}%`, String(name)]}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="deadlineHit" name="Deadline hit %" fill="#CFC5B4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="rankerHit" name="Ranker hit %" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="prefFirstHit" name="Preference-first %" fill="#2D6A4F" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              Urgent bill visibility (≤ 2d) in top 3 (%)
+            </h4>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ROBUSTNESS_CHART_DATA} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="scenario" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 60]} tickFormatter={(v) => `${v}%`} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v, name) => [`${Number(v).toFixed(2)}%`, String(name)]}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="rankerUrgent" name="Ranker urgent %" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="slotUrgent" name="Optional urgent-slot %" fill="#B45309" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#E4DDD0] text-[#4B5952]">
+                <th className="py-2 pr-3 font-semibold">Scenario (n=2,000)</th>
+                <th className="py-2 pr-3 font-semibold">Deadline</th>
+                <th className="py-2 pr-3 font-semibold">Ranker</th>
+                <th className="py-2 pr-3 font-semibold">Pref-First</th>
+                <th className="py-2 pr-3 font-semibold">Ranker Urgent</th>
+                <th className="py-2 pr-3 font-semibold">Slot Urgent</th>
+                <th className="py-2 font-semibold">No Fit</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4DDD0] font-mono-code tabular-nums text-[#1A2420]">
+              {ROBUSTNESS_SCENARIOS.map(({ key, label }) => {
+                const s = robustnessResults.scenarios[key]
+                return (
+                  <tr key={key}>
+                    <td className="py-2 pr-3 font-sans font-medium">{label}</td>
+                    <td className="py-2 pr-3">{s.preference.deadline.toFixed(2)}%</td>
+                    <td className="py-2 pr-3 font-semibold">{s.preference.ranker.toFixed(2)}%</td>
+                    <td className="py-2 pr-3">{s.explicitPreference.toFixed(2)}%</td>
+                    <td className="py-2 pr-3">{s.urgent.ranker.toFixed(2)}%</td>
+                    <td className="py-2 pr-3 text-[#B45309]">{s.slotUrgent.toFixed(2)}%</td>
+                    <td className="py-2">{s.noFit.toFixed(2)}%</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-md border border-[#E4DDD0] bg-[#FAF7F2] p-3.5 text-xs leading-relaxed text-[#4B5952] space-y-1.5">
+          <p>
+            <strong className="text-[#1A2420]">Key robustness findings &amp; tradeoffs:</strong>{' '}
+            In Historical species mix, the ranker improves preference hit rate by +5.20 pp (95% CI [4.23, 6.17]) over deadline order while reducing urgent coverage by −3.65 pp (95% CI [−4.47, −2.83]). Simple preference-first ties the ranker on species coverage (87.25%). When dogs are scarce (10% dog probability), dog-request coverage drops to 30.4% vs 97.7% for cats. The optional urgent slot changes 73 baseline lists in Historical species mix, removing one preferred option in 68.
+          </p>
+          <p>
+            <strong className="text-[#1A2420]">Independent exhaustive solver check:</strong>{' '}
+            Across {robustnessResults.allocation.checked} eight-bill allocation problems (256 subsets each; {robustnessResults.allocation.subsets.toLocaleString('en-US')} total subset evaluations), the optimizer matched the exact maximum deadline score and minimum spend on all 500 problems (0 mismatches), completing more urgent bills than earliest-first in {robustnessResults.allocation.moreUrgent} cases, fewer in {robustnessResults.allocation.fewerUrgent}, and tying in {robustnessResults.allocation.sameUrgent}. Optimality on a weighted objective does not establish clinical benefit or real-world donation increases.
+          </p>
+        </div>
       </div>
 
       {/* 8–10: Limitations, Data Provenance & Reproducibility */}

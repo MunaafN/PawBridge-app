@@ -1,0 +1,145 @@
+{
+  "dogs": 8132,
+  "cats": 6861,
+  "scenarios": {
+    "Historical species mix": {
+      "lostPreferredOption": 68,
+      "urgentSlotChanges": 73,
+      "slotPreference": 87.25,
+      "slotUrgent": 44.65,
+      "sessions": 2000,
+      "noFit": 1.3,
+      "preferenceAvailable": 87.25,
+      "preference": {
+        "ranker": 87.25,
+        "deadline": 82.05,
+        "differencePP": [
+          5.2,
+          4.23,
+          6.17
+        ]
+      },
+      "urgent": {
+        "ranker": 41.0,
+        "deadline": 44.65,
+        "differencePP": [
+          -3.65,
+          -4.47,
+          -2.83
+        ]
+      },
+      "explicitPreference": 87.25,
+      "explicitUrgent": 41.1,
+      "byPreference": {
+        "dog": 89.6,
+        "cat": 84.9
+      }
+    },
+    "Higher costs": {
+      "lostPreferredOption": 7,
+      "urgentSlotChanges": 8,
+      "slotPreference": 60.7,
+      "slotUrgent": 23.3,
+      "sessions": 2000,
+      "noFit": 13.8,
+      "preferenceAvailable": 60.7,
+      "preference": {
+        "ranker": 60.7,
+        "deadline": 59.9,
+        "differencePP": [
+          0.8,
+          0.41,
+          1.19
+        ]
+      },
+      "urgent": {
+        "ranker": 22.9,
+        "deadline": 23.3,
+        "differencePP": [
+          -0.4,
+          -0.68,
+          -0.12
+        ]
+      },
+      "explicitPreference": 60.7,
+      "explicitUrgent": 22.95,
+      "byPreference": {
+        "dog": 64.1,
+        "cat": 57.3
+      }
+    },
+    "Missing species": {
+      "lostPreferredOption": 32,
+      "urgentSlotChanges": 40,
+      "slotPreference": 68.95,
+      "slotUrgent": 44.65,
+      "sessions": 2000,
+      "noFit": 1.3,
+      "preferenceAvailable": 68.95,
+      "preference": {
+        "ranker": 68.95,
+        "deadline": 58.75,
+        "differencePP": [
+          10.2,
+          8.87,
+          11.53
+        ]
+      },
+      "urgent": {
+        "ranker": 42.65,
+        "deadline": 44.65,
+        "differencePP": [
+          -2.0,
+          -2.61,
+          -1.39
+        ]
+      },
+      "explicitPreference": 68.95,
+      "explicitUrgent": 42.95,
+      "byPreference": {
+        "dog": 72.9,
+        "cat": 65.0
+      }
+    },
+    "Few dogs": {
+      "lostPreferredOption": 14,
+      "urgentSlotChanges": 15,
+      "slotPreference": 64.05,
+      "slotUrgent": 44.65,
+      "sessions": 2000,
+      "noFit": 1.3,
+      "preferenceAvailable": 64.05,
+      "preference": {
+        "ranker": 64.05,
+        "deadline": 60.3,
+        "differencePP": [
+          3.75,
+          2.92,
+          4.58
+        ]
+      },
+      "urgent": {
+        "ranker": 43.9,
+        "deadline": 44.65,
+        "differencePP": [
+          -0.75,
+          -1.13,
+          -0.37
+        ]
+      },
+      "explicitPreference": 64.05,
+      "explicitUrgent": 43.9,
+      "byPreference": {
+        "dog": 30.4,
+        "cat": 97.7
+      }
+    }
+  },
+  "allocation": {
+    "checked": 500,
+    "subsets": 128000,
+    "moreUrgent": 10,
+    "sameUrgent": 477,
+    "fewerUrgent": 13
+  }
+}

@@ -40,7 +40,10 @@ node test-economics.mjs
 node test-review.mjs
 node test-accountability.mjs
 
-# 8. Install frontend dependencies (from repository root)
+# 8. Run Step 18 robustness, urgent-slot, and exhaustive solver parity suite
+node test-robustness.mjs
+
+# 9. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
 # 4. Start local development server
@@ -80,6 +83,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - **Synthetic Benchmarks**: Simulation averages (`6.217` vs `5.753` points at max gap `RM120`) measure the model's own deadline objective on synthetic data and do not establish real-world donor conversion or animal outcomes.
 - **Cost Assumptions & Pilot Payout Flow**: See [`ECONOMICS.md`](ECONOMICS.md) and the interactive **Monthly funding scenarios** calculator in Methodology (`#/how-it-works#funding-costs`). All optimization and ML ranking run client-side in the browser with RM0 per-request inference cost. Illustrative organizational pilot assumptions (Vercel Pro RM90/mo, Upstash Free within 500k commands, 3% + RM0.50 processing, RM50 monthly review/support) yield a RM438.00 balance at 20 RM20 donors with RM200 sponsor match, RM238.00 without sponsor, and a −RM45.50 shortfall at 5 donors. In a real pilot, verified shelters would submit invoices, a server would reserve bill capacity and sponsor funds before payment, and only reconciled provider confirmations would release payouts.
 - **Trust, Invoice Screening & Accountability**: See [`TRUST.md`](TRUST.md) and the **Invoice Screening and Trust** section in Methodology (`#/how-it-works`). Shelter review uses deterministic local screening (`screen.mjs`) for exact duplicates, normalized formatting collisions, and one-character edits (`pet`, `shelter`, `category` match on ≥ 6 normalized chars), requiring explicit human acknowledgment without accusing shelters of fraud. Shared Community Challenge reports reconcile donor/sponsor/bill totals via `checkReport` (`report.mjs`) before displaying totals or exports.
+- **Model Robustness & Independent Solver Verification**: See [`ROBUSTNESS.md`](ROBUSTNESS.md), the interactive **Which bills are easy to miss?** experiment (`#/how-it-works#urgent-experiment`), and the **Model Robustness, Historical Calibration & Exhaustive Solver Check** dashboard in Methodology. Historical calibration uses only the species ratio (`8,132` dogs and `6,861` cats across `14,993` profiles) from the Kaggle PetFinder Adoption Prediction training dataset; all bills, deadlines, budgets, and donor preferences remain synthetic, and `500` eight-bill allocation problems (`128,000` subset checks) matched the exact optimum and minimum spend (`0` mismatches).
 - **Canonical Kaggle Notebook**: [`PawBridge.ipynb`](PawBridge.ipynb) ([Public Kaggle Notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation)).
 
 ## Verified Command Outcomes
@@ -92,6 +96,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - `node test-economics.mjs` → `PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs` (exit code `0`)
 - `node test-review.mjs` → `PASS 2,000 Python/JS pairs in both directions, formatting, context, missing references and review ordering` (exit code `0`)
 - `node test-accountability.mjs` → `PASS mock challenge totals, replay, stale pledge, closure, public report privacy, creation and read limits` + `PASS 1,512 valid report states and 12 inconsistent inputs` (exit code `0`)
-- `npm test --prefix web` → `6` test files, `38` tests passed (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
-- `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
+- `node test-robustness.mjs` → `PASS 500 exhaustive allocation checks, 400 Python/JS urgent-slot comparisons and input checks` (exit code `0`)
+- `npm test --prefix web` → `7` test files, `40` tests passed (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `urgentExperiment.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
+- `npm run lint --prefix web` → `oxlint` passed with `0` errors (`1` pre-existing regex escape warning in supplied `web/src/review/screen.mjs`)
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

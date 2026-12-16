@@ -28,6 +28,7 @@ interface RecommendationPanelProps {
   recommendations: RecommendedBill[]
   isDeadlineFallback: boolean
   onReviewBill: (animalCase: AnimalCase) => void
+  onOpenUrgentExperiment?: () => void
 }
 
 export function RecommendationPanel({
@@ -47,6 +48,7 @@ export function RecommendationPanel({
   recommendations,
   isDeadlineFallback,
   onReviewBill,
+  onOpenUrgentExperiment,
 }: RecommendationPanelProps) {
   const hasAnyPrefOrHistory =
     Boolean(preferences.species) ||
@@ -295,7 +297,16 @@ export function RecommendationPanel({
               )}
 
               <p className="text-[11px] text-[#6E7B74]">
-                Scores order suggestions only (trained on synthetic data); they are not probabilities. Preference history is opt-in, stored locally without names, medical text, or amounts, and never changes sponsor balances or skip counts while browsing.
+                Scores order suggestions only (trained on synthetic data); they are not probabilities. Preference history is opt-in, stored locally without names, medical text, or amounts, and never changes sponsor balances or skip counts while browsing.{' '}
+                {onOpenUrgentExperiment && (
+                  <button
+                    type="button"
+                    onClick={onOpenUrgentExperiment}
+                    className="font-medium text-[#1B4332] underline hover:text-[#143326] cursor-pointer"
+                  >
+                    Which bills are easy to miss?
+                  </button>
+                )}
               </p>
             </>
           )}

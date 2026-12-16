@@ -95,8 +95,9 @@ All commands were executed after the final code edit and exited with code `0`:
 | `node test-economics.mjs` | `economics-fixtures.json` (864 Python/JS scenarios, sponsor caps, break-even boundaries, invalid inputs) | Passed (`PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs`) |
 | `node test-review.mjs` | `review-fixtures.json` (2,000 Python/JS invoice pairs, formatting, context, ordering) | Passed (`PASS 2,000 Python/JS pairs in both directions, formatting, context, missing references and review ordering`) |
 | `node test-accountability.mjs` | Mock challenge API totals, replay, privacy, rate limits, and 1,524 report states | Passed (`PASS mock challenge totals...` + `PASS 1,512 valid report states and 12 inconsistent inputs`) |
-| `npm test --prefix web` | Vitest + Testing Library (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, 38 tests) | Passed (`38 passed`, including Step 17 invoice screening/acknowledgment/comparison/accountability, Step 16 CostExplorer, Step 15 Community Challenges, Step 14 ML recommendations, Step 13 Fair Funding, and two-tab conflict rejection) |
-| `npm run lint --prefix web` | `oxlint` across 26 files | Passed (`0 warnings, 0 errors`) |
+| `node test-robustness.mjs` | `robustness-fixtures.json` (500 exhaustive allocation checks, 400 Python/JS urgent-slot comparisons, input checks) | Passed (`PASS 500 exhaustive allocation checks, 400 Python/JS urgent-slot comparisons and input checks`) |
+| `npm test --prefix web` | Vitest + Testing Library (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `urgentExperiment.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, 40 tests) | Passed (`40 passed`, including Step 18 urgent-slot experiment & robustness dashboard, Step 17 invoice screening/accountability, Step 16 CostExplorer, Step 15 Community Challenges, Step 14 ML recommendations, Step 13 Fair Funding, and two-tab conflict rejection) |
+| `npm run lint --prefix web` | `oxlint` across 28 files | Passed (`0 errors, 1 warning` — pre-existing regex escape in `web/src/review/screen.mjs`) |
 | `npm run build --prefix web` | `tsc -b && vite build` | Passed (`web/dist` generated) |
 
 ---

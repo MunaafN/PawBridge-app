@@ -1282,6 +1282,9 @@ export function App() {
                 recommendations={recommendationResult.items}
                 isDeadlineFallback={recommendationResult.isDeadlineFallback}
                 onReviewBill={handleReviewRecommendedBill}
+                onOpenUrgentExperiment={() =>
+                  navigate('how-it-works', null, 'urgent-experiment')
+                }
               />
 
               {/* Open Animal Cases */}

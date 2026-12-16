@@ -648,10 +648,36 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(screen.getByRole('button', { name: /^Planner$/i }))
     expect(screen.getByRole('heading', { name: 'Nori' })).toBeInTheDocument()
 
-    // Methodology displays TRUST.md table
+    // Methodology displays TRUST.md table and Step 18 Robustness Dashboard
     await user.click(screen.getByRole('button', { name: /Methodology/i }))
     expect(screen.getByText(/Invoice Screening and Trust/i)).toBeInTheDocument()
     expect(screen.getByText('80.8%')).toBeInTheDocument()
     expect(screen.getByText('76.8%')).toBeInTheDocument()
+    expect(screen.getByText(/Model Robustness, Historical Calibration/i)).toBeInTheDocument()
+    expect(screen.getByText(/14,993 profiles/i)).toBeInTheDocument()
+    expect(screen.getByText(/128,000 total subset evaluations/i)).toBeInTheDocument()
+  })
+
+  it('navigates from RecommendationPanel "Which bills are easy to miss?" to Methodology #urgent-experiment', async () => {
+    const scrollIntoViewMock = vi.fn()
+    const origScrollIntoView = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewMock
+
+    try {
+      const user = userEvent.setup()
+      render(<App />)
+
+      await user.click(screen.getByRole('button', { name: /Find a bill to support/i }))
+      await user.click(screen.getByRole('button', { name: /Which bills are easy to miss\?/i }))
+
+      const section = document.getElementById('urgent-experiment')
+      expect(section).toBeTruthy()
+      await waitFor(() => {
+        expect(scrollIntoViewMock).toHaveBeenCalled()
+        expect(document.activeElement).toBe(section)
+      })
+    } finally {
+      HTMLElement.prototype.scrollIntoView = origScrollIntoView
+    }
   })
 })

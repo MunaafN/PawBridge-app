@@ -22,7 +22,10 @@
 | `test-economics.mjs` | Node.js verification suite checking 864 Python/JS economics scenarios, sponsor caps, and break-even boundaries. |
 | `TRUST.md` / `review17.py` / `review-fixtures.json` / `results17.txt` | Deterministic invoice screening documentation, Python reference, 2,000-pair fixtures, and synthetic workload metrics. |
 | `test-review.mjs` / `test-accountability.mjs` | Node.js verification suites for 2,000 invoice-screening pairs, mock API accountability, and 1,524 report states. |
-| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v7; v6 backed up at `D:\PawBridge-v6-backup.ipynb`). |
+| `ROBUSTNESS.md` / `robustness18.py` / `robustness-results.json` / `robustness-fixtures.json` | Step 18 robustness documentation, Python experiment/validation script, summarized 4-scenario metrics, and 500+400 parity fixtures (fixtures excluded from web bundle). |
+| `urgent-slot.mjs` / `urgent-slot.d.mts` | Isolated experimental `compareUrgent` helper comparing original ranker vs optional urgent-slot top-3 suggestions. |
+| `test-robustness.mjs` | Node.js verification suite checking 500 exhaustive allocation checks, 400 urgent-slot comparisons, and invalid input handling. |
+| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v8; v7 backed up at `D:\PawBridge-v7-backup.ipynb`). |
 | `fixtures.json` | 30 synthetic test cases with expected optimal selections used by `test.mjs`. |
 | `results.txt` | Synthetic benchmark outputs (max gap `RM120` and `RM250`) displayed in the Methodology view. |
 | `README.md` | Public-ready project documentation (setup, demo steps, attribution, provenance, limitations, cost assumptions, and verified outcomes). |
@@ -56,7 +59,8 @@
 | `web/src/components/ShelterDashboard.tsx` | Shelter sandbox form (with validation & `100`-case limit) and demo reviewer approval/exclusion controls. |
 | `web/src/components/SponsorDashboard.tsx` | Sponsor pool metrics, lock status, utilization chart, and funded-items ledger. |
 | `web/src/components/ReceiptView.tsx` | Printable itemized receipts, session transaction summary, and opt-in anonymized share text. |
-| `web/src/components/HowItWorksSection.tsx` | Methodology view presenting the knapsack model, sponsor rule, and synthetic `results.txt` tables. |
+| `web/src/components/HowItWorksSection.tsx` | Methodology view presenting the knapsack model, Fair Funding, ML ranking, monthly cost explorer, invoice screening, Step 18 urgent-slot experiment, and robustness dashboard. |
+| `web/src/components/UrgentSlotExperiment.tsx` | Step 18 isolated `"Which bills are easy to miss?"` interactive experiment comparing original ranker vs optional urgent-slot rule. |
 | `web/src/types/recommend.d.ts` | TypeScript module declaration for `*recommend.mjs`. |
 | `web/src/lib/recommendations.ts` | Typed adapter mapping `AnimalCase` to `Bill14` and calling `recommend.mjs`. |
 | `web/src/components/RecommendationPanel.tsx` | Collapsible `"Find a bill to support"` panel with preference selectors, opt-in history, and up to 3 individual recommendations. |
@@ -67,4 +71,4 @@
 | `web/src/economics/*` | Interactive monthly cost & break-even calculator (`CostExplorer.tsx`, `model.mjs`, `model.d.mts`, `cost-explorer.css`, `CostExplorer.test.tsx`). |
 | `web/src/review/*` | Invoice similarity screening (`screen.mjs`, `InvoiceReview.tsx`, `InvoiceReview.test.tsx`) and shared room reconciliation (`report.mjs`). |
 | `web/src/lib/invoiceReviewHelpers.ts` | Local history projection (deduplicated across cases and archived receipts) and reference normalization helper. |
-| `web/src/fair.test.ts` / `web/src/recommend.test.ts` / `web/src/challenge.test.tsx` | Isolated Vitest suites for Step 13 Fair Funding, Step 14 recommendations, and Step 15 Community Challenges. |
+| `web/src/fair.test.ts` / `web/src/recommend.test.ts` / `web/src/urgentExperiment.test.tsx` / `web/src/challenge.test.tsx` | Isolated Vitest suites for Step 13 Fair Funding, Step 14 recommendations, Step 18 urgent-slot experiment, and Step 15 Community Challenges. |
