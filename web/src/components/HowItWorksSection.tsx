@@ -639,6 +639,26 @@ export function HowItWorksSection() {
         </div>
       </div>
 
+      {/* Community Sponsor Challenges (Step 15 Synthetic Experiment) */}
+      <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-3">
+        <div>
+          <Badge variant="amber" className="mb-1.5">
+            Synthetic Eight-Offer Simulation • RM100 Cap (results15.txt)
+          </Badge>
+          <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            7. Community Sponsor Challenges (Flat vs. Tiered Matching)
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5952]">
+            In 1,000 synthetic eight-offer sequences at a RM100 sponsor cap,{' '}
+            <strong className="text-[#1A2420]">flat 1:1 matching</strong> reached{' '}
+            <strong className="text-[#1A2420]">RM187.21</strong> mean combined funding versus{' '}
+            <strong className="text-[#1A2420]">RM181.65</strong> (181.645) under{' '}
+            <strong className="text-[#1A2420]">tiered matching</strong>, with{' '}
+            <strong className="text-[#1A2420]">58.9%</strong> goal completion (RM200) for each policy. These synthetic sequence results do not claim real donor growth.
+          </p>
+        </div>
+      </div>
+
       {/* 8–10: Limitations, Data Provenance & Reproducibility */}
       <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4">
         <div className="flex items-start gap-2.5">

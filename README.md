@@ -30,7 +30,10 @@ node test-fair.mjs
 # 4. Run 500-comparison ML recommendation parity suite
 node test-recommend.mjs
 
-# 5. Install frontend dependencies (from repository root)
+# 5. Run 5,250-quote Community Challenge & mock API suite
+node test-challenge.mjs
+
+# 6. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
 # 4. Start local development server
@@ -76,6 +79,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - `node check-quotes.mjs` → `600 complete quotes match Python` (exit code `0`)
 - `node test-fair.mjs` → `PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs` (exit code `0`)
 - `node test-recommend.mjs` → `PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs` (exit code `0`)
-- `npm test --prefix web` → `3` test files, `25` tests passed (`recommend.test.ts` + `fair.test.ts` + `App.test.tsx`, exit code `0`)
+- `node test-challenge.mjs` → `PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit` (exit code `0`)
+- `npm test --prefix web` → `4` test files, `29` tests passed (`recommend.test.ts` + `fair.test.ts` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
 - `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

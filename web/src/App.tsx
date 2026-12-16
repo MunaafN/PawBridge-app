@@ -11,6 +11,7 @@ import {
   Receipt,
   RotateCcw,
   ShieldAlert,
+  Users,
   Wallet,
 } from 'lucide-react'
 import type { AnimalCase, CaseStatus } from '@/data/seedCases'
@@ -46,6 +47,7 @@ import {
 } from '@/lib/storage'
 import { PawBridgeLogo } from '@/components/AnimalIllustration'
 import { CaseCard } from '@/components/CaseCard'
+import { CommunityChallenges } from '@/components/CommunityChallenges'
 import { FundingBreakdownChart } from '@/components/FundingBreakdownChart'
 import { HowItWorksSection } from '@/components/HowItWorksSection'
 import { InvoiceDialog } from '@/components/InvoiceDialog'
@@ -66,7 +68,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
-type RouteTab = 'planner' | 'shelter' | 'sponsor' | 'receipts' | 'how-it-works'
+type RouteTab =
+  | 'planner'
+  | 'challenge'
+  | 'shelter'
+  | 'sponsor'
+  | 'receipts'
+  | 'how-it-works'
 
 interface ReviewSnapshot {
   snapshotId: string
@@ -78,13 +86,18 @@ interface ReviewSnapshot {
   plan: ComputedPlan
 }
 
-function parseHashRoute(): RouteTab {
+function parseHashRoute(): { route: RouteTab; challengeId: string | null } {
   const hash = window.location.hash.replace(/^#\/?/, '')
-  if (hash === 'shelter') return 'shelter'
-  if (hash === 'sponsor') return 'sponsor'
-  if (hash === 'receipts') return 'receipts'
-  if (hash === 'how-it-works') return 'how-it-works'
-  return 'planner'
+  if (hash === 'challenge') return { route: 'challenge', challengeId: null }
+  if (hash.startsWith('challenge/')) {
+    const id = hash.slice('challenge/'.length).split('/')[0] || null
+    return { route: 'challenge', challengeId: id }
+  }
+  if (hash === 'shelter') return { route: 'shelter', challengeId: null }
+  if (hash === 'sponsor') return { route: 'sponsor', challengeId: null }
+  if (hash === 'receipts') return { route: 'receipts', challengeId: null }
+  if (hash === 'how-it-works') return { route: 'how-it-works', challengeId: null }
+  return { route: 'planner', challengeId: null }
 }
 
 function validateWholeRM(
@@ -121,7 +134,9 @@ export function App() {
   )
   const [storageWarning, setStorageWarning] = useState<string | null>(null)
 
-  const [route, setRoute] = useState<RouteTab>(() => parseHashRoute())
+  const initialRoute = useMemo(() => parseHashRoute(), [])
+  const [route, setRoute] = useState<RouteTab>(initialRoute.route)
+  const [challengeId, setChallengeId] = useState<string | null>(initialRoute.challengeId)
   const [revision, setRevision] = useState<number>(initialLoad.state.revision)
   const [cases, setCases] = useState<AnimalCase[]>(initialLoad.state.cases)
   const [giftInput, setGiftInput] = useState(initialLoad.state.giftInput)
@@ -168,7 +183,11 @@ export function App() {
   }
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHashRoute())
+    const onHashChange = () => {
+      const next = parseHashRoute()
+      setRoute(next.route)
+      setChallengeId(next.challengeId)
+    }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -275,9 +294,16 @@ export function App() {
     requiredCaseId,
   ])
 
-  const navigate = (target: RouteTab) => {
+  const navigate = (target: RouteTab, nextChallengeId: string | null = null) => {
+    if (target === 'challenge') {
+      window.location.hash = nextChallengeId ? `#/challenge/${nextChallengeId}` : '#/challenge'
+      setRoute('challenge')
+      setChallengeId(nextChallengeId)
+      return
+    }
     window.location.hash = `#/${target}`
     setRoute(target)
+    setChallengeId(null)
   }
 
   const giftValidation = validateWholeRM(giftInput, 1, 1000, 'Gift ceiling')
@@ -732,6 +758,21 @@ export function App() {
 
               <button
                 type="button"
+                aria-current={route === 'challenge' ? 'page' : undefined}
+                onClick={() => navigate('challenge')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]',
+                  route === 'challenge'
+                    ? 'bg-[#1B4332] text-white'
+                    : 'text-[#4B5952] hover:bg-[#F3EDE2] hover:text-[#1A2420]',
+                )}
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>Challenges</span>
+              </button>
+
+              <button
+                type="button"
                 aria-current={route === 'shelter' ? 'page' : undefined}
                 onClick={() => navigate('shelter')}
                 className={cn(
@@ -895,6 +936,15 @@ export function App() {
             </div>
           )}
 
+          {route === 'challenge' && (
+            <CommunityChallenges
+              key={challengeId ?? 'landing'}
+              challengeId={challengeId}
+              onNavigateChallenge={(id) => navigate('challenge', id)}
+              onBackToPlanner={() => navigate('planner')}
+            />
+          )}
+
           {route === 'shelter' && (
             <ShelterDashboard
               cases={cases}
@@ -944,22 +994,32 @@ export function App() {
                   </p>
                 </div>
 
-                {(hasConfirmedOnce ||
-                  cases.length !== 3 ||
-                  giftInput !== '20' ||
-                  poolInput !== '20' ||
-                  requiredCaseId !== null) && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
-                    onClick={handleResetDemo}
-                    className="w-fit shrink-0"
+                    onClick={() => navigate('challenge')}
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reset demo
+                    <Users className="h-3.5 w-3.5" />
+                    Community Challenges
                   </Button>
-                )}
+                  {(hasConfirmedOnce ||
+                    cases.length !== 3 ||
+                    giftInput !== '20' ||
+                    poolInput !== '20' ||
+                    requiredCaseId !== null) && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResetDemo}
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Reset demo
+                    </Button>
+                  )}
+                </div>
               </section>
 
               {/* Budget & Sponsor Pool Inputs */}

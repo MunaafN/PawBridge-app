@@ -16,7 +16,9 @@
 | `recommend.py` / `eval14.py` | Python source cells run in order (`eval14.py` depends on `recommend.py`) to train and evaluate the Step 14 ranker. |
 | `ranking-fixtures.json` / `metrics.txt` | 500 recommendation parity fixtures and held-out synthetic evaluation metrics (`mixed`, `cold`, `history`, `drift`, `neutral`). |
 | `test-recommend.mjs` | Node.js verification suite checking 500 ordered ID comparisons, cold start, history override, and invalid inputs. |
-| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v4; v3 backed up at `D:\PawBridge-v3-backup.ipynb`). |
+| `campaign15.py` / `challenge-fixtures.json` / `results15.txt` | Python simulation, 5,250 challenge fixtures, and synthetic eight-offer benchmark results (`RM187.21` flat vs `RM181.65` tier). |
+| `test-challenge.mjs` | Node.js verification suite checking 5,250 challenge quotes and mock API race, replay, overfill, origin, and rate-limit behavior. |
+| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v5; v4 backed up at `D:\PawBridge-v4-backup.ipynb`). |
 | `fixtures.json` | 30 synthetic test cases with expected optimal selections used by `test.mjs`. |
 | `results.txt` | Synthetic benchmark outputs (max gap `RM120` and `RM250`) displayed in the Methodology view. |
 | `README.md` | Public-ready project documentation (setup, demo steps, attribution, provenance, limitations, cost assumptions, and verified outcomes). |
@@ -54,4 +56,8 @@
 | `web/src/types/recommend.d.ts` | TypeScript module declaration for `*recommend.mjs`. |
 | `web/src/lib/recommendations.ts` | Typed adapter mapping `AnimalCase` to `Bill14` and calling `recommend.mjs`. |
 | `web/src/components/RecommendationPanel.tsx` | Collapsible `"Find a bill to support"` panel with preference selectors, opt-in history, and up to 3 individual recommendations. |
-| `web/src/fair.test.ts` / `web/src/recommend.test.ts` | Isolated Vitest suites for Step 13 Fair Funding and Step 14 recommendation acceptance tests. |
+| `web/api/challenge.mjs` | Vercel serverless API endpoint for shared challenge rooms using Upstash Redis REST (`SET NX`, Lua CAS, rate limits). |
+| `web/src/challenge/*` | Challenge matching engine (`engine.mjs`), typed client (`client.mjs`), and TypeScript declarations (`engine.d.mts`, `client.d.mts`). |
+| `web/src/lib/challengeHelpers.ts` | `sessionStorage` unresolved-pledge recovery, tier threshold hints, and downloadable Canvas PNG card generator. |
+| `web/src/components/CommunityChallenges.tsx` | Shared Challenge and Practice UI (`#/challenge`, `#/challenge/<id>`), pledge review/confirm, share card, and printable aggregate report. |
+| `web/src/fair.test.ts` / `web/src/recommend.test.ts` / `web/src/challenge.test.tsx` | Isolated Vitest suites for Step 13 Fair Funding, Step 14 recommendations, and Step 15 Community Challenges. |
