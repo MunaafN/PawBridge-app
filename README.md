@@ -33,7 +33,10 @@ node test-recommend.mjs
 # 5. Run 5,250-quote Community Challenge & mock API suite
 node test-challenge.mjs
 
-# 6. Install frontend dependencies (from repository root)
+# 6. Run 864-scenario monthly economics & break-even parity suite
+node test-economics.mjs
+
+# 7. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
 # 4. Start local development server
@@ -71,7 +74,8 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - **Local Browser State Only**: All approvals, sponsor pools, and receipts live in `localStorage` (`pawbridge.sim.v2`). There are no shared balances, server-side reservations, or genuine shelter verification.
 - **No Real Payments**: No card inputs, payment processors, or paid APIs are integrated.
 - **Synthetic Benchmarks**: Simulation averages (`6.217` vs `5.753` points at max gap `RM120`) measure the model's own deadline objective on synthetic data and do not establish real-world donor conversion or animal outcomes.
-- **Cost Assumptions**: All optimization runs client-side in JavaScript with zero per-request inference cost. Static hosting cost is limited to serving `web/dist`.
+- **Cost Assumptions & Pilot Payout Flow**: See [`ECONOMICS.md`](ECONOMICS.md) and the interactive **Monthly funding scenarios** calculator in Methodology (`#/how-it-works#funding-costs`). All optimization and ML ranking run client-side in the browser with RM0 per-request inference cost. Illustrative organizational pilot assumptions (Vercel Pro RM90/mo, Upstash Free within 500k commands, 3% + RM0.50 processing, RM50 monthly review/support) yield a RM438.00 balance at 20 RM20 donors with RM200 sponsor match, RM238.00 without sponsor, and a −RM45.50 shortfall at 5 donors. In a real pilot, verified shelters would submit invoices, a server would reserve bill capacity and sponsor funds before payment, and only reconciled provider confirmations would release payouts.
+- **Canonical Kaggle Notebook**: [`PawBridge.ipynb`](PawBridge.ipynb) ([Public Kaggle Notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation)).
 
 ## Verified Command Outcomes
 
@@ -80,6 +84,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - `node test-fair.mjs` → `PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs` (exit code `0`)
 - `node test-recommend.mjs` → `PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs` (exit code `0`)
 - `node test-challenge.mjs` → `PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit` (exit code `0`)
-- `npm test --prefix web` → `4` test files, `29` tests passed (`recommend.test.ts` + `fair.test.ts` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
+- `node test-economics.mjs` → `PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs` (exit code `0`)
+- `npm test --prefix web` → `5` test files, `32` tests passed (`recommend.test.ts` + `fair.test.ts` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
 - `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

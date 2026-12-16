@@ -1,4 +1,4 @@
-import { Lock, RotateCcw, Unlock, Wallet } from 'lucide-react'
+import { Calculator, Lock, RotateCcw, Unlock, Wallet } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -18,6 +18,7 @@ interface SponsorDashboardProps {
   hasConfirmedOnce: boolean
   receipts: SimulationReceipt[]
   onResetDemo: () => void
+  onExploreMonthlyCosts: () => void
 }
 
 export function SponsorDashboard({
@@ -26,6 +27,7 @@ export function SponsorDashboard({
   hasConfirmedOnce,
   receipts,
   onResetDemo,
+  onExploreMonthlyCosts,
 }: SponsorDashboardProps) {
   const usedMatch = receipts.reduce((sum, r) => sum + r.sponsorMatch, 0)
 
@@ -68,7 +70,7 @@ export function SponsorDashboard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant={hasConfirmedOnce ? 'amber' : 'default'}>
             {hasConfirmedOnce ? (
               <>
@@ -82,6 +84,15 @@ export function SponsorDashboard({
               </>
             )}
           </Badge>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onExploreMonthlyCosts}
+          >
+            <Calculator className="h-3.5 w-3.5" />
+            Explore monthly costs
+          </Button>
           {hasConfirmedOnce && (
             <Button type="button" variant="outline" size="sm" onClick={onResetDemo}>
               <RotateCcw className="h-3.5 w-3.5" />

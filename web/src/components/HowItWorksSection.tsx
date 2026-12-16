@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { Badge } from '@/components/ui/badge'
+import CostExplorer from '@/economics/CostExplorer'
 
 const BASELINE_SCORE_DATA = [
   { strategy: 'Smallest First', score: 5.253 },
@@ -658,6 +659,16 @@ export function HowItWorksSection() {
           </p>
         </div>
       </div>
+
+      {/* 8. Monthly Funding & Operating Cost Calculator (Step 16) */}
+      <section
+        id="funding-costs"
+        tabIndex={-1}
+        aria-label="Monthly funding and operating costs"
+        className="scroll-mt-20 focus:outline-none"
+      >
+        <CostExplorer />
+      </section>
 
       {/* 8–10: Limitations, Data Provenance & Reproducibility */}
       <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4">

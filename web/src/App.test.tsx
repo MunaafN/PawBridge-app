@@ -543,4 +543,43 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     })
     expect(screen.getByLabelText(/Your gift ceiling/i)).toHaveValue(20)
   })
+
+  it('navigates from Sponsor Explore monthly costs to Methodology #funding-costs and isolates planner state', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Confirm a planner gift first (Earliest Deadline -> Milo RM35, donor RM18, match RM17, pool remaining RM3)
+    await user.click(screen.getByRole('button', { name: /Earliest Deadline/i }))
+    await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
+    await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+
+    const beforeStorage = window.localStorage.getItem(STORAGE_KEY)
+
+    // Navigate to Sponsor Dashboard and click Explore monthly costs
+    await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
+    await user.click(screen.getByRole('button', { name: /Explore monthly costs/i }))
+
+    // Lands on Methodology with CostExplorer visible inside #funding-costs
+    expect(screen.getByRole('heading', { name: /What could 1,000 visitors fund\?/i })).toBeInTheDocument()
+    const section = document.getElementById('funding-costs')
+    expect(section).toBeTruthy()
+    expect(section).toHaveTextContent('RM438.00')
+
+    // Experiment with CostExplorer scenarios & invalid donors (1001)
+    await user.click(screen.getByRole('button', { name: /Remove sponsor/i }))
+    expect(section).toHaveTextContent('RM238.00')
+    await user.click(screen.getByRole('button', { name: /Low uptake/i }))
+    expect(section).toHaveTextContent('RM45.50')
+
+    const donorsInput = screen.getByLabelText(/Donors per 1,000 active users/i)
+    await user.clear(donorsInput)
+    await user.type(donorsInput, '1001')
+    expect(section).toHaveTextContent('Check the highlighted fields')
+
+    // Confirm planner receipts and sponsor balance in localStorage are completely untouched
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(beforeStorage)
+    await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
+    expect(screen.getByText('RM17')).toBeInTheDocument()
+    expect(screen.getByText('RM3')).toBeInTheDocument()
+  })
 })

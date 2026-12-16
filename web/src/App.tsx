@@ -87,7 +87,8 @@ interface ReviewSnapshot {
 }
 
 function parseHashRoute(): { route: RouteTab; challengeId: string | null } {
-  const hash = window.location.hash.replace(/^#\/?/, '')
+  const rawHash = window.location.hash.replace(/^#\/?/, '')
+  const hash = rawHash.split('#')[0]
   if (hash === 'challenge') return { route: 'challenge', challengeId: null }
   if (hash.startsWith('challenge/')) {
     const id = hash.slice('challenge/'.length).split('/')[0] || null
@@ -697,6 +698,19 @@ export function App() {
     navigate('planner')
   }
 
+  const handleExploreMonthlyCosts = () => {
+    navigate('how-it-works')
+    requestAnimationFrame(() => {
+      const el = document.getElementById('funding-costs')
+      if (el) {
+        if (typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'auto', block: 'start' })
+        }
+        el.focus()
+      }
+    })
+  }
+
   const poolRemainingNum =
     poolValidation.value !== null ? poolValidation.value : Math.max(0, startingPool)
 
@@ -958,6 +972,7 @@ export function App() {
               hasConfirmedOnce={hasConfirmedOnce}
               receipts={receipts}
               onResetDemo={handleResetDemo}
+              onExploreMonthlyCosts={handleExploreMonthlyCosts}
             />
           )}
 

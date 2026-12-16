@@ -18,7 +18,9 @@
 | `test-recommend.mjs` | Node.js verification suite checking 500 ordered ID comparisons, cold start, history override, and invalid inputs. |
 | `campaign15.py` / `challenge-fixtures.json` / `results15.txt` | Python simulation, 5,250 challenge fixtures, and synthetic eight-offer benchmark results (`RM187.21` flat vs `RM181.65` tier). |
 | `test-challenge.mjs` | Node.js verification suite checking 5,250 challenge quotes and mock API race, replay, overfill, origin, and rate-limit behavior. |
-| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v5; v4 backed up at `D:\PawBridge-v4-backup.ipynb`). |
+| `ECONOMICS.md` / `economics16.py` / `economics-fixtures.json` | Monthly operating cost assumptions, Python reference model, and 864 parity fixtures. |
+| `test-economics.mjs` | Node.js verification suite checking 864 Python/JS economics scenarios, sponsor caps, and break-even boundaries. |
+| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v6; v5 backed up at `D:\PawBridge-v5-backup.ipynb`). |
 | `fixtures.json` | 30 synthetic test cases with expected optimal selections used by `test.mjs`. |
 | `results.txt` | Synthetic benchmark outputs (max gap `RM120` and `RM250`) displayed in the Methodology view. |
 | `README.md` | Public-ready project documentation (setup, demo steps, attribution, provenance, limitations, cost assumptions, and verified outcomes). |
@@ -60,4 +62,5 @@
 | `web/src/challenge/*` | Challenge matching engine (`engine.mjs`), typed client (`client.mjs`), and TypeScript declarations (`engine.d.mts`, `client.d.mts`). |
 | `web/src/lib/challengeHelpers.ts` | `sessionStorage` unresolved-pledge recovery, tier threshold hints, and downloadable Canvas PNG card generator. |
 | `web/src/components/CommunityChallenges.tsx` | Shared Challenge and Practice UI (`#/challenge`, `#/challenge/<id>`), pledge review/confirm, share card, and printable aggregate report. |
+| `web/src/economics/*` | Interactive monthly cost & break-even calculator (`CostExplorer.tsx`, `model.mjs`, `model.d.mts`, `cost-explorer.css`, `CostExplorer.test.tsx`). |
 | `web/src/fair.test.ts` / `web/src/recommend.test.ts` / `web/src/challenge.test.tsx` | Isolated Vitest suites for Step 13 Fair Funding, Step 14 recommendations, and Step 15 Community Challenges. |

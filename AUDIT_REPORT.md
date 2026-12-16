@@ -92,7 +92,8 @@ All commands were executed after the final code edit and exited with code `0`:
 | `node test-fair.mjs` | `fair-fixtures.json` (300 Fair Funding quotes, 300 skip updates, bounds) | Passed (`PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs`) |
 | `node test-recommend.mjs` | `ranking-fixtures.json` (500 ordered ID comparisons, cold start, history override) | Passed (`PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs`) |
 | `node test-challenge.mjs` | `challenge-fixtures.json` (5,250 quotes, bill totals, limits, expiry, mock API race/replay/rate limit) | Passed (`PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit`) |
-| `npm test --prefix web` | Vitest + Testing Library (`recommend.test.ts` + `fair.test.ts` + `challenge.test.tsx` + `App.test.tsx`, 29 tests) | Passed (`29 passed`, including Step 15 Community Challenges practice/shared/replay/409/full/expired, Step 14 ML recommendations, Step 13 Fair Funding, and two-tab conflict rejection) |
+| `node test-economics.mjs` | `economics-fixtures.json` (864 Python/JS scenarios, sponsor caps, break-even boundaries, invalid inputs) | Passed (`PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs`) |
+| `npm test --prefix web` | Vitest + Testing Library (`recommend.test.ts` + `fair.test.ts` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, 32 tests) | Passed (`32 passed`, including Step 16 CostExplorer navigation & isolation, Step 15 Community Challenges, Step 14 ML recommendations, Step 13 Fair Funding, and two-tab conflict rejection) |
 | `npm run lint --prefix web` | `oxlint` across 26 files | Passed (`0 warnings, 0 errors`) |
 | `npm run build --prefix web` | `tsc -b && vite build` | Passed (`web/dist` generated) |
 

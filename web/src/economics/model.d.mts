@@ -1,0 +1,1 @@
+export function estimate(donors:number,gift:number,pool:number,hosting:number,fee:number,fixed:number,review:number):{donorSen:number;sponsorSen:number;feeSen:number;costSen:number;balanceSen:number;threshold:number|null}
