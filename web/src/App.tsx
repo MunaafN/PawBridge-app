@@ -54,7 +54,12 @@ import { InvoiceDialog } from '@/components/InvoiceDialog'
 import { PlanComparison } from '@/components/PlanComparison'
 import { ReceiptView, type SimulationReceipt } from '@/components/ReceiptView'
 import { RecommendationPanel } from '@/components/RecommendationPanel'
+import {
+  buildLocalInvoiceHistory,
+  toReviewRow,
+} from '@/lib/invoiceReviewHelpers'
 import { ShelterDashboard } from '@/components/ShelterDashboard'
+import { screenInvoice } from '@/review/screen.mjs'
 import { SponsorDashboard } from '@/components/SponsorDashboard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -689,7 +694,51 @@ export function App() {
     setCases((prev) => [...prev, newCase])
   }
 
-  const handleUpdateCaseStatus = (caseId: string, nextStatus: CaseStatus) => {
+  const handleUpdateCaseStatus = (
+    caseId: string,
+    nextStatus: CaseStatus,
+    expectedMatchSignature?: string | null,
+  ) => {
+    const targetCase = cases.find((c) => c.id === caseId)
+    if (!targetCase) return
+
+    if (nextStatus === 'open' && targetCase.status === 'pending') {
+      // Hard duplicate check across current cases
+      const hasExactDuplicate = cases.some(
+        (c) =>
+          c.id !== caseId &&
+          c.invoiceId.trim().toLowerCase() === targetCase.invoiceId.trim().toLowerCase(),
+      )
+      if (hasExactDuplicate) {
+        setStorageWarning(
+          `Cannot approve ${targetCase.name}: duplicate invoice ID "${targetCase.invoiceId}" exists.`,
+        )
+        return
+      }
+
+      // Recheck invoice similarity against fresh local state
+      const historyRows = buildLocalInvoiceHistory(cases, receipts, caseId).map(
+        (e) => e.row,
+      )
+      try {
+        const freshMatches = screenInvoice(toReviewRow(targetCase), historyRows)
+        const freshSignature = freshMatches
+          .map((m) => `${m.index}:${m.reason}`)
+          .join('|')
+        if (freshMatches.length > 0 && expectedMatchSignature !== freshSignature) {
+          setStorageWarning(
+            `Approval cancelled because local invoice records changed while reviewing ${targetCase.name}. Please review again.`,
+          )
+          return
+        }
+      } catch {
+        setStorageWarning(
+          `Cannot approve ${targetCase.name}: invoice reference is invalid or incomplete.`,
+        )
+        return
+      }
+    }
+
     setRevision((r) => r + 1)
     setCases((prev) =>
       prev.map((c) => (c.id === caseId ? { ...c, status: nextStatus } : c)),
@@ -979,6 +1028,8 @@ export function App() {
           {route === 'shelter' && (
             <ShelterDashboard
               cases={cases}
+              receipts={receipts}
+              revision={revision}
               onAddCase={handleAddCase}
               onUpdateStatus={handleUpdateCaseStatus}
             />

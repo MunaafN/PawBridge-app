@@ -43,6 +43,7 @@ import {
   loadUnresolvedPledge,
   saveUnresolvedPledge,
 } from '@/lib/challengeHelpers'
+import { checkReport } from '@/review/report.mjs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -376,7 +377,33 @@ export function CommunityChallenges({
   // Render active Shared Room if challengeId is present in route
   if (challengeId) {
     const shareUrl = `${window.location.origin}/#/challenge/${challengeId}`
-    const sum = roomState ? summary(roomState) : null
+    let sum: ReturnType<typeof summary> | null = null
+    let reportConsistent = false
+    if (
+      roomState &&
+      ['flat', 'tier'].includes(roomState.policy) &&
+      ['care', 'food'].includes(roomState.track) &&
+      [50, 75, 100].includes(roomState.cap) &&
+      Number.isSafeInteger(roomState.donor) &&
+      roomState.donor >= 0 &&
+      roomState.donor <= 200 - roomState.cap &&
+      Number.isSafeInteger(roomState.version) &&
+      roomState.version >= 0 &&
+      Number.isSafeInteger(roomState.ends) &&
+      roomState.ends > 0
+    ) {
+      try {
+        const computed = summary(roomState)
+        if (checkReport(roomState, computed)) {
+          sum = computed
+          reportConsistent = true
+        }
+      } catch {
+        sum = null
+        reportConsistent = false
+      }
+    }
+    const hasInconsistentReport = Boolean(roomState && !reportConsistent)
     const isExpired = roomState ? nowMs >= roomState.ends : false
     const isGoalReached = sum ? sum.total >= 200 : false
     const isClosed = Boolean(isExpired || isGoalReached)
@@ -435,7 +462,36 @@ export function CommunityChallenges({
           </div>
         )}
 
-        {roomState && sum && (
+        {hasInconsistentReport && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#991B1B]/30 bg-[#FEF2F2] p-4 text-sm text-[#991B1B]"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-semibold">
+                  Shared room totals could not be reconciled.
+                </p>
+                <p className="text-xs text-[#4B5952]">
+                  Inaccurate totals, new pledge confirmations, and report exports are paused. Any pending pledge request in this tab has been preserved. Refresh to reload server state.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={roomLoading}
+              onClick={() => void loadSharedRoom(challengeId)}
+            >
+              <RefreshCw className={cn('h-3.5 w-3.5', roomLoading && 'animate-spin')} />
+              Refresh room
+            </Button>
+          </div>
+        )}
+
+        {roomState && sum && reportConsistent && (
           <>
             {/* Key Goal & Status Card (shown before background material) */}
             <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4">
@@ -518,6 +574,10 @@ export function CommunityChallenges({
                   </dd>
                 </div>
               </dl>
+
+              <p className="text-xs font-medium text-[#1B4332]">
+                Totals reconcile. Simulated pledges only.
+              </p>
 
               {/* Three Sequential Bills */}
               <div className="space-y-2">
@@ -900,7 +960,7 @@ export function CommunityChallenges({
                 </ul>
 
                 <p className="text-xs text-[#4B5952]">
-                  Total confirmed pledges: {roomState.version} (pledge count is not a unique visitor count). No donor names, tokens, or nonces are stored in this aggregate report.
+                  Totals reconcile. Simulated pledges only. Total confirmed pledges: {roomState.version} (pledge count is not a unique visitor count). No donor names, tokens, or nonces are stored in this aggregate report.
                 </p>
               </article>
             )}

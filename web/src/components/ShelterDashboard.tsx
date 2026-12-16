@@ -1,16 +1,25 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
   Building2,
   CheckCircle2,
   Clock,
+  FileSearch,
   Flag,
   PlusCircle,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react'
 import type { AnimalCase, AnimalSpecies, CaseStatus } from '@/data/seedCases'
+import {
+  buildLocalInvoiceHistory,
+  normalizeInvoiceKey,
+  toReviewRow,
+} from '@/lib/invoiceReviewHelpers'
 import { MAX_CASES } from '@/lib/storage'
+import type { SimulationReceipt } from '@/components/ReceiptView'
+import InvoiceReview from '@/review/InvoiceReview'
+import { screenInvoice } from '@/review/screen.mjs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,8 +27,14 @@ import { cn } from '@/lib/utils'
 
 interface ShelterDashboardProps {
   cases: AnimalCase[]
+  receipts: SimulationReceipt[]
+  revision: number
   onAddCase: (newCase: AnimalCase) => void
-  onUpdateStatus: (caseId: string, nextStatus: CaseStatus) => void
+  onUpdateStatus: (
+    caseId: string,
+    nextStatus: CaseStatus,
+    expectedMatchSignature?: string | null,
+  ) => void
 }
 
 const EXPENSE_CATEGORIES = [
@@ -43,6 +58,8 @@ const STATUS_BADGE_MAP: Record<
 
 export function ShelterDashboard({
   cases,
+  receipts,
+  revision,
   onAddCase,
   onUpdateStatus,
 }: ShelterDashboardProps) {
@@ -58,7 +75,54 @@ export function ShelterDashboard({
   const [formSuccess, setFormSuccess] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | CaseStatus>('all')
 
+  // Human review state for pending case similarity alerts
+  const [reviewingCaseId, setReviewingCaseId] = useState<string | null>(null)
+  const [ackContext, setAckContext] = useState<{
+    caseId: string
+    signature: string
+    revision: number
+  } | null>(null)
+
+  // Independent "Try invoice comparison" sandbox state (never writes to storage or ledger)
+  const [tryRefA, setTryRefA] = useState('CARE-70519')
+  const [tryRefB, setTryRefB] = useState('CARE-70518')
+  const [tryPet, setTryPet] = useState('Luna')
+  const [tryShelterA, setTryShelterA] = useState('North')
+  const [tryShelterB, setTryShelterB] = useState('North')
+  const [tryCategory, setTryCategory] = useState('Care')
+
   const atLimit = cases.length >= MAX_CASES
+
+  const reviewingCase = useMemo(
+    () =>
+      reviewingCaseId
+        ? cases.find((c) => c.id === reviewingCaseId && c.status === 'pending') ?? null
+        : null,
+    [cases, reviewingCaseId],
+  )
+
+  const reviewingScreening = useMemo(() => {
+    if (!reviewingCase) return null
+    const historyEntries = buildLocalInvoiceHistory(
+      cases,
+      receipts,
+      reviewingCase.id,
+    )
+    const historyRows = historyEntries.map((e) => e.row)
+    const candidate = toReviewRow(reviewingCase)
+    const matches = screenInvoice(candidate, historyRows)
+    const signature = matches.map((m) => `${m.index}:${m.reason}`).join('|')
+    return { candidate, historyEntries, historyRows, matches, signature }
+  }, [reviewingCase, cases, receipts])
+
+  const isAcknowledged = Boolean(
+    reviewingCase &&
+      reviewingScreening &&
+      ackContext &&
+      ackContext.caseId === reviewingCase.id &&
+      ackContext.signature === reviewingScreening.signature &&
+      ackContext.revision === revision,
+  )
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -76,7 +140,16 @@ export function ShelterDashboard({
     const cleanExpense = expense.trim() || `${category} (fictional bill)`
 
     if (!cleanName || !cleanShelter || !cleanInvoice) {
-      setFormError('Case name, fictional shelter, and unique invoice ID are all required and cannot be blank.')
+      setFormError(
+        'Case name, fictional shelter, and unique invoice ID are all required and cannot be blank.',
+      )
+      return
+    }
+
+    if (!normalizeInvoiceKey(cleanInvoice)) {
+      setFormError(
+        'Invoice ID must include at least one letter or digit (references that normalize to empty are rejected).',
+      )
       return
     }
 
@@ -142,8 +215,31 @@ export function ShelterDashboard({
     setRemainingInput('')
     setDaysInput('')
     setFormSuccess(
-      `Added "${created.name}" (${created.invoiceId}) as Pending Demo Review. Approve it below before it enters donor matching.`,
+      `Added "${created.name}" (${created.invoiceId}) as Pending Demo Review. Screen and approve it below before it enters donor matching.`,
     )
+  }
+
+  const handleRequestApprove = (pendingCase: AnimalCase) => {
+    const historyEntries = buildLocalInvoiceHistory(cases, receipts, pendingCase.id)
+    const historyRows = historyEntries.map((e) => e.row)
+    const candidate = toReviewRow(pendingCase)
+    let matches: ReturnType<typeof screenInvoice> = []
+    try {
+      matches = screenInvoice(candidate, historyRows)
+    } catch {
+      // Invalid candidate reference cannot be approved
+      return
+    }
+
+    if (matches.length === 0) {
+      setReviewingCaseId(null)
+      setAckContext(null)
+      onUpdateStatus(pendingCase.id, 'open', '')
+      return
+    }
+
+    setReviewingCaseId(pendingCase.id)
+    setAckContext(null)
   }
 
   const pendingCount = cases.filter((c) => c.status === 'pending').length
@@ -168,7 +264,7 @@ export function ShelterDashboard({
           Shelter sandbox &amp; demo approval workflow
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm text-[#4B5952]">
-          Submit fictional animal expenses and test the demo reviewer workflow. New cases start <strong>pending</strong> and are excluded from donor matching until approved. All data is local to your browser; no genuine verification or shared shelter state exists.
+          Submit fictional animal expenses and test the demo reviewer workflow. New cases start <strong>pending</strong> and are screened locally against this browser’s records before approval. All data is local to your browser; no genuine verification or shared shelter state exists.
         </p>
       </div>
 
@@ -351,6 +447,149 @@ export function ShelterDashboard({
         )}
       </form>
 
+      {/* Human Review Panel when a pending case has invoice similarity matches */}
+      {reviewingCase && reviewingScreening && (
+        <section
+          aria-label="Human invoice similarity review"
+          className="rounded-lg border border-[#F59E0B]/60 bg-[#FEF3C7]/45 p-5 space-y-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <Badge variant="amber">Human Review Required • Simulation Only</Badge>
+              <h3 className="font-display mt-1.5 text-lg font-semibold text-[#1A2420]">
+                Compare similar local invoice reference before approving {reviewingCase.name}
+              </h3>
+              <p className="text-xs text-[#4B5952]">
+                Similarity screening never proves fraud or intent. Compare issuer, reference, pet, shelter, and expense category before deciding.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="rounded-md border border-[#CFC5B4] bg-white p-4 text-xs space-y-1">
+              <p className="font-semibold uppercase tracking-wide text-[#1B4332]">
+                Incoming Pending Record
+              </p>
+              <p className="font-mono-code text-sm font-semibold text-[#1A2420]">
+                {reviewingCase.invoiceId}
+              </p>
+              <p>
+                <strong>Pet:</strong> {reviewingCase.name}
+              </p>
+              <p>
+                <strong>Shelter:</strong> {reviewingCase.shelter}
+              </p>
+              <p>
+                <strong>Category:</strong> {reviewingCase.category}
+              </p>
+              <p>
+                <strong>Amount:</strong> RM{reviewingCase.remainingRM} ({reviewingCase.daysLeft}d)
+              </p>
+            </div>
+
+            <div className="rounded-md border border-[#CFC5B4] bg-white p-4 text-xs space-y-2">
+              <p className="font-semibold uppercase tracking-wide text-[#92400E]">
+                Matched Local Record(s)
+              </p>
+              {reviewingScreening.matches.map(({ index, reason }) => {
+                const entry = reviewingScreening.historyEntries[index]
+                return (
+                  <div key={`${entry.id}-${reason}`} className="border-t border-[#E4DDD0] pt-2 first:border-t-0 first:pt-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-code text-sm font-semibold text-[#1A2420]">
+                        {entry.row.invoice}
+                      </span>
+                      <Badge variant="outline">
+                        {entry.source === 'archived-receipt' ? 'Archived receipt' : 'Active/Queue'}
+                      </Badge>
+                    </div>
+                    <p>
+                      <strong>Pet:</strong> {entry.row.pet} • <strong>Shelter:</strong> {entry.row.shelter}
+                    </p>
+                    <p>
+                      <strong>Category:</strong> {entry.row.category} • <strong>Rule:</strong> {reason}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-md border border-[#E4DDD0] bg-white p-4 text-xs text-[#1A2420]">
+            <InvoiceReview
+              candidate={reviewingScreening.candidate}
+              history={reviewingScreening.historyRows}
+            />
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs font-medium text-[#1A2420]">
+            <input
+              type="checkbox"
+              checked={isAcknowledged}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setAckContext({
+                    caseId: reviewingCase.id,
+                    signature: reviewingScreening.signature,
+                    revision,
+                  })
+                } else {
+                  setAckContext(null)
+                }
+              }}
+              className="mt-0.5 h-4 w-4 rounded border-[#CFC5B4] accent-[#1B4332]"
+            />
+            <span>
+              I have compared the incoming case and matched local record(s) and confirm this simulated case should proceed to approval.
+            </span>
+          </label>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={!isAcknowledged}
+              onClick={() => {
+                onUpdateStatus(
+                  reviewingCase.id,
+                  'open',
+                  reviewingScreening.signature,
+                )
+                setReviewingCaseId(null)
+                setAckContext(null)
+              }}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Confirm approval
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setReviewingCaseId(null)
+                setAckContext(null)
+              }}
+            >
+              Leave pending
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onUpdateStatus(reviewingCase.id, 'flagged')
+                setReviewingCaseId(null)
+                setAckContext(null)
+              }}
+            >
+              <Flag className="h-3.5 w-3.5" />
+              Flag &amp; exclude
+            </Button>
+          </div>
+        </section>
+      )}
+
       {/* Demo Reviewer Queue */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -420,7 +659,7 @@ export function ShelterDashboard({
                       <Button
                         type="button"
                         size="sm"
-                        onClick={() => onUpdateStatus(c.id, 'open')}
+                        onClick={() => handleRequestApprove(c)}
                       >
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Approve for matching
@@ -468,6 +707,156 @@ export function ShelterDashboard({
           )}
         </div>
       </div>
+
+      {/* Independent Interactive Invoice Comparison Sandbox */}
+      <section
+        aria-labelledby="try-invoice-heading"
+        className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <FileSearch className="mt-0.5 h-5 w-5 shrink-0 text-[#1B4332]" />
+            <div>
+              <h3
+                id="try-invoice-heading"
+                className="font-display text-lg font-semibold text-[#1A2420]"
+              >
+                Try invoice comparison
+              </h3>
+              <p className="text-xs text-[#4B5952]">
+                Independent interactive screening tool. Experiment with formatting, one-character edits, and shelter matching without altering simulated balances, cases, or receipts.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setTryRefA('care / 70519')
+                setTryRefB('CARE-70519')
+                setTryShelterA('South')
+                setTryShelterB('North')
+              }}
+            >
+              Formatted match
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setTryRefA('CARE-70519')
+                setTryRefB('CARE-70518')
+                setTryShelterA('North')
+                setTryShelterB('North')
+              }}
+            >
+              One edit
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setTryRefA('CARE-70519')
+                setTryRefB('CARE-70587')
+                setTryShelterA('North')
+                setTryShelterB('North')
+              }}
+            >
+              No match
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setTryRefA('CARE-70519')
+                setTryRefB('CARE-70518')
+                setTryPet('Luna')
+                setTryShelterA('North')
+                setTryShelterB('North')
+                setTryCategory('Care')
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="try-ref-a" className="block text-xs font-medium text-[#1A2420]">
+              Incoming reference
+            </label>
+            <Input
+              id="try-ref-a"
+              value={tryRefA}
+              onChange={(e) => setTryRefA(e.target.value)}
+              className="mt-1 font-mono-code"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="try-ref-b" className="block text-xs font-medium text-[#1A2420]">
+              Existing reference
+            </label>
+            <Input
+              id="try-ref-b"
+              value={tryRefB}
+              onChange={(e) => setTryRefB(e.target.value)}
+              className="mt-1 font-mono-code"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="try-shelter-b" className="block text-xs font-medium text-[#1A2420]">
+              Existing shelter
+            </label>
+            <Input
+              id="try-shelter-b"
+              value={tryShelterB}
+              onChange={(e) => setTryShelterB(e.target.value)}
+              className="mt-1"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="try-pet" className="block text-xs font-medium text-[#1A2420]">
+              Pet &amp; category (shared)
+            </label>
+            <Input
+              id="try-pet"
+              value={tryPet}
+              onChange={(e) => setTryPet(e.target.value)}
+              className="mt-1"
+            />
+          </div>
+        </div>
+
+        <div className="rounded-md border border-[#E4DDD0] bg-[#FAF7F2] p-4 text-xs text-[#1A2420]">
+          <InvoiceReview
+            candidate={{
+              invoice: tryRefA,
+              pet: tryPet,
+              shelter: tryShelterA,
+              category: tryCategory,
+            }}
+            history={[
+              {
+                invoice: tryRefB,
+                pet: tryPet,
+                shelter: tryShelterB,
+                category: tryCategory,
+              },
+            ]}
+          />
+        </div>
+      </section>
     </section>
   )
 }

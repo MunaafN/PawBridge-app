@@ -602,4 +602,56 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       HTMLElement.prototype.scrollIntoView = origScrollIntoView
     }
   })
+
+  it('rejects empty-normalizing invoices, enforces human review acknowledgment, and runs independent Try invoice comparison', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const beforeStorage = window.localStorage.getItem(STORAGE_KEY)
+
+    // Independent Try invoice comparison leaves localStorage untouched
+    await user.click(screen.getByRole('button', { name: /^Shelter/i }))
+    expect(screen.getByText(/separate visits/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Formatted match/i }))
+    expect(screen.getByText(/Different providers/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /No match/i }))
+    expect(screen.getByText(/No similar reference found/i)).toBeInTheDocument()
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(beforeStorage)
+
+    // Reject invoice reference that normalizes to empty ('---')
+    await user.type(screen.getByLabelText(/Fictional animal name/i), 'Nori')
+    await user.type(screen.getByLabelText(/Fictional shelter name/i), 'Selangor Care')
+    await user.type(screen.getByLabelText(/Unique mock invoice ID/i), '---')
+    await user.type(screen.getByLabelText(/Remaining RM/i), '25')
+    await user.type(screen.getByLabelText(/Days until due/i), '2')
+    await user.click(screen.getByRole('button', { name: /Add pending case/i }))
+    expect(screen.getByText(/references that normalize to empty are rejected/i)).toBeInTheDocument()
+
+    // Submit formatted collision against Milo (SIM-INV-2026-0101)
+    const invInput = screen.getByLabelText(/Unique mock invoice ID/i)
+    await user.clear(invInput)
+    await user.type(invInput, 'sim.inv / 2026 0101')
+    await user.click(screen.getByRole('button', { name: /Add pending case/i }))
+
+    // Approve triggers Human Review panel with explicit acknowledgment required
+    const approveButtons = screen.getAllByRole('button', { name: /Approve for matching/i })
+    await user.click(approveButtons[0])
+    expect(screen.getByText(/Compare similar local invoice reference before approving Nori/i)).toBeInTheDocument()
+    const confirmApproval = screen.getByRole('button', { name: /Confirm approval/i })
+    expect(confirmApproval).toBeDisabled()
+
+    await user.click(screen.getByRole('checkbox'))
+    expect(confirmApproval).not.toBeDisabled()
+    await user.click(confirmApproval)
+
+    // Nori is now approved and visible in Planner
+    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    expect(screen.getByRole('heading', { name: 'Nori' })).toBeInTheDocument()
+
+    // Methodology displays TRUST.md table
+    await user.click(screen.getByRole('button', { name: /Methodology/i }))
+    expect(screen.getByText(/Invoice Screening and Trust/i)).toBeInTheDocument()
+    expect(screen.getByText('80.8%')).toBeInTheDocument()
+    expect(screen.getByText('76.8%')).toBeInTheDocument()
+  })
 })

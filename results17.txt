@@ -1,0 +1,10 @@
+50 planted repeats / 1,000 incoming records
+Method | TP FP FN TN | precision recall | candidates
+literal 7 0 43 950 100.0% 14.0% 7
+normalized 21 5 29 945 80.8% 42.0% 26
+assisted 43 13 7 937 76.8% 86.0% 56
+10 planted repeats / 1,000 incoming records
+Method | TP FP FN TN | precision recall | candidates
+literal 2 0 8 990 100.0% 20.0% 2
+normalized 6 2 4 988 75.0% 60.0% 8
+assisted 7 13 3 977 35.0% 70.0% 20

@@ -670,6 +670,98 @@ export function HowItWorksSection() {
         <CostExplorer />
       </section>
 
+      {/* 9. Invoice Screening and Trust (Step 17) */}
+      <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4">
+        <div>
+          <Badge variant="amber" className="mb-1.5">
+            Synthetic Workload • 1,000 Incoming Cases (TRUST.md)
+          </Badge>
+          <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            8. Invoice Screening and Trust (Deterministic Similarity Review)
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5952]">
+            Shelter review compares incoming references against local browser records using deterministic rules: exact duplicate blocking, normalized formatting equality (<span className="font-mono-code">same-key</span>), and one-character edits (<span className="font-mono-code">one-edit</span>) when normalized references have at least 6 characters and pet, shelter, and category match. This screening never establishes fraud or authenticates an issuer.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#E4DDD0] text-[#4B5952]">
+                <th className="py-2 pr-3 font-semibold">Planted Repeats</th>
+                <th className="py-2 pr-3 font-semibold">Rule</th>
+                <th className="py-2 pr-3 font-semibold">Caught</th>
+                <th className="py-2 pr-3 font-semibold">Distinct Bills Flagged</th>
+                <th className="py-2 pr-3 font-semibold">Missed</th>
+                <th className="py-2 pr-3 font-semibold">Precision</th>
+                <th className="py-2 font-semibold">Recall</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4DDD0] font-mono-code tabular-nums text-[#1A2420]">
+              <tr>
+                <td className="py-2 pr-3">50</td>
+                <td className="py-2 pr-3 font-sans">Literal</td>
+                <td className="py-2 pr-3">7</td>
+                <td className="py-2 pr-3">0</td>
+                <td className="py-2 pr-3">43</td>
+                <td className="py-2 pr-3">100%</td>
+                <td className="py-2">14%</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">50</td>
+                <td className="py-2 pr-3 font-sans">Normalized</td>
+                <td className="py-2 pr-3">21</td>
+                <td className="py-2 pr-3">5</td>
+                <td className="py-2 pr-3">29</td>
+                <td className="py-2 pr-3">80.8%</td>
+                <td className="py-2">42%</td>
+              </tr>
+              <tr className="bg-[#E8F0EB]/45 font-semibold">
+                <td className="py-2 pr-3">50</td>
+                <td className="py-2 pr-3 font-sans">Assisted</td>
+                <td className="py-2 pr-3">43</td>
+                <td className="py-2 pr-3">13</td>
+                <td className="py-2 pr-3">7</td>
+                <td className="py-2 pr-3">76.8%</td>
+                <td className="py-2">86%</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">10</td>
+                <td className="py-2 pr-3 font-sans">Literal</td>
+                <td className="py-2 pr-3">2</td>
+                <td className="py-2 pr-3">0</td>
+                <td className="py-2 pr-3">8</td>
+                <td className="py-2 pr-3">100%</td>
+                <td className="py-2">20%</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">10</td>
+                <td className="py-2 pr-3 font-sans">Normalized</td>
+                <td className="py-2 pr-3">6</td>
+                <td className="py-2 pr-3">2</td>
+                <td className="py-2 pr-3">4</td>
+                <td className="py-2 pr-3">75%</td>
+                <td className="py-2">60%</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-3">10</td>
+                <td className="py-2 pr-3 font-sans">Assisted</td>
+                <td className="py-2 pr-3">7</td>
+                <td className="py-2 pr-3">13</td>
+                <td className="py-2 pr-3">3</td>
+                <td className="py-2 pr-3">35%</td>
+                <td className="py-2">70%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-xs leading-relaxed text-[#4B5952]">
+          <strong className="text-[#1A2420]">Limitations &amp; review workload:</strong>{' '}
+          These seeded scenarios deliberately create collisions and edits and cannot predict real-world fraud rates. With 10 planted repeats, expanding from normalized to assisted screening adds 12 distinct-bill reviews for 1 more true repeat caught. Weaker matches are shown below stronger ones, and human reviewers remain free to leave uncertain cases pending or flag them.
+        </p>
+      </div>
+
       {/* 8–10: Limitations, Data Provenance & Reproducibility */}
       <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-4">
         <div className="flex items-start gap-2.5">

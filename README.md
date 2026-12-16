@@ -36,7 +36,11 @@ node test-challenge.mjs
 # 6. Run 864-scenario monthly economics & break-even parity suite
 node test-economics.mjs
 
-# 7. Install frontend dependencies (from repository root)
+# 7. Run 2,000-pair invoice review & 1,524-state accountability suites
+node test-review.mjs
+node test-accountability.mjs
+
+# 8. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
 # 4. Start local development server
@@ -75,6 +79,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - **No Real Payments**: No card inputs, payment processors, or paid APIs are integrated.
 - **Synthetic Benchmarks**: Simulation averages (`6.217` vs `5.753` points at max gap `RM120`) measure the model's own deadline objective on synthetic data and do not establish real-world donor conversion or animal outcomes.
 - **Cost Assumptions & Pilot Payout Flow**: See [`ECONOMICS.md`](ECONOMICS.md) and the interactive **Monthly funding scenarios** calculator in Methodology (`#/how-it-works#funding-costs`). All optimization and ML ranking run client-side in the browser with RM0 per-request inference cost. Illustrative organizational pilot assumptions (Vercel Pro RM90/mo, Upstash Free within 500k commands, 3% + RM0.50 processing, RM50 monthly review/support) yield a RM438.00 balance at 20 RM20 donors with RM200 sponsor match, RM238.00 without sponsor, and a −RM45.50 shortfall at 5 donors. In a real pilot, verified shelters would submit invoices, a server would reserve bill capacity and sponsor funds before payment, and only reconciled provider confirmations would release payouts.
+- **Trust, Invoice Screening & Accountability**: See [`TRUST.md`](TRUST.md) and the **Invoice Screening and Trust** section in Methodology (`#/how-it-works`). Shelter review uses deterministic local screening (`screen.mjs`) for exact duplicates, normalized formatting collisions, and one-character edits (`pet`, `shelter`, `category` match on ≥ 6 normalized chars), requiring explicit human acknowledgment without accusing shelters of fraud. Shared Community Challenge reports reconcile donor/sponsor/bill totals via `checkReport` (`report.mjs`) before displaying totals or exports.
 - **Canonical Kaggle Notebook**: [`PawBridge.ipynb`](PawBridge.ipynb) ([Public Kaggle Notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation)).
 
 ## Verified Command Outcomes
@@ -85,6 +90,8 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - `node test-recommend.mjs` → `PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs` (exit code `0`)
 - `node test-challenge.mjs` → `PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit` (exit code `0`)
 - `node test-economics.mjs` → `PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs` (exit code `0`)
-- `npm test --prefix web` → `5` test files, `32` tests passed (`recommend.test.ts` + `fair.test.ts` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
+- `node test-review.mjs` → `PASS 2,000 Python/JS pairs in both directions, formatting, context, missing references and review ordering` (exit code `0`)
+- `node test-accountability.mjs` → `PASS mock challenge totals, replay, stale pledge, closure, public report privacy, creation and read limits` + `PASS 1,512 valid report states and 12 inconsistent inputs` (exit code `0`)
+- `npm test --prefix web` → `6` test files, `38` tests passed (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
 - `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

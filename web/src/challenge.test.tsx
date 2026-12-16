@@ -170,4 +170,60 @@ describe('STEP15.md Community Sponsor Challenges', () => {
       await screen.findByText(/Challenge deadline reached — new pledges are closed/i),
     ).toBeInTheDocument()
   })
+
+  it('hides inconsistent shared room totals via checkReport without deleting pending requests and shows 429 cooldown', async () => {
+    const inconsistentState = {
+      track: 'care',
+      cap: 100,
+      policy: 'flat',
+      ends: Date.now() + 86400000,
+      donor: 150, // Invalid: exceeds 200 - cap (100)
+      version: 2,
+    }
+    const validState = {
+      track: 'care',
+      cap: 100,
+      policy: 'flat',
+      ends: Date.now() + 86400000,
+      donor: 50,
+      version: 2,
+    }
+
+    // Seed an unresolved request in sessionStorage
+    window.sessionStorage.setItem(
+      UNRESOLVED_PREFIX + SAMPLE_ID,
+      JSON.stringify({
+        id: SAMPLE_ID,
+        quote: { gift: 25, match: 25, unused: 0, total: 50, next: validState },
+        body: { action: 'pledge', nonce: SAMPLE_ID, amount: 25, version: 2 },
+      }),
+    )
+
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ state: inconsistentState }))
+      .mockResolvedValueOnce(Response.json({ state: validState }))
+      .mockResolvedValueOnce(Response.json({ error: 'Wait one minute' }, { status: 429 }))
+
+    window.location.hash = `#/challenge/${SAMPLE_ID}`
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(
+      await screen.findByText(/Shared room totals could not be reconciled/i),
+    ).toBeInTheDocument()
+    // Pending request in sessionStorage is preserved
+    expect(window.sessionStorage.getItem(UNRESOLVED_PREFIX + SAMPLE_ID)).toBeTruthy()
+
+    // Refresh loads consistent state and shows reconciliation confirmation
+    await user.click(screen.getByRole('button', { name: /Refresh room/i }))
+    expect(
+      await screen.findByText(/Totals reconcile\. Simulated pledges only\./i),
+    ).toBeInTheDocument()
+
+    // Retry hits 429 -> shows cooldown message without auto-retrying
+    await user.click(screen.getByRole('button', { name: /Retry pending pledge/i }))
+    expect(
+      await screen.findByText(/Rate limit reached\. Please wait one minute before trying again\./i),
+    ).toBeInTheDocument()
+  })
 })

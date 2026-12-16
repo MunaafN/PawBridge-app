@@ -20,7 +20,9 @@
 | `test-challenge.mjs` | Node.js verification suite checking 5,250 challenge quotes and mock API race, replay, overfill, origin, and rate-limit behavior. |
 | `ECONOMICS.md` / `economics16.py` / `economics-fixtures.json` | Monthly operating cost assumptions, Python reference model, and 864 parity fixtures. |
 | `test-economics.mjs` | Node.js verification suite checking 864 Python/JS economics scenarios, sponsor caps, and break-even boundaries. |
-| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v6; v5 backed up at `D:\PawBridge-v5-backup.ipynb`). |
+| `TRUST.md` / `review17.py` / `review-fixtures.json` / `results17.txt` | Deterministic invoice screening documentation, Python reference, 2,000-pair fixtures, and synthetic workload metrics. |
+| `test-review.mjs` / `test-accountability.mjs` | Node.js verification suites for 2,000 invoice-screening pairs, mock API accountability, and 1,524 report states. |
+| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v7; v6 backed up at `D:\PawBridge-v6-backup.ipynb`). |
 | `fixtures.json` | 30 synthetic test cases with expected optimal selections used by `test.mjs`. |
 | `results.txt` | Synthetic benchmark outputs (max gap `RM120` and `RM250`) displayed in the Methodology view. |
 | `README.md` | Public-ready project documentation (setup, demo steps, attribution, provenance, limitations, cost assumptions, and verified outcomes). |
@@ -63,4 +65,6 @@
 | `web/src/lib/challengeHelpers.ts` | `sessionStorage` unresolved-pledge recovery, tier threshold hints, and downloadable Canvas PNG card generator. |
 | `web/src/components/CommunityChallenges.tsx` | Shared Challenge and Practice UI (`#/challenge`, `#/challenge/<id>`), pledge review/confirm, share card, and printable aggregate report. |
 | `web/src/economics/*` | Interactive monthly cost & break-even calculator (`CostExplorer.tsx`, `model.mjs`, `model.d.mts`, `cost-explorer.css`, `CostExplorer.test.tsx`). |
+| `web/src/review/*` | Invoice similarity screening (`screen.mjs`, `InvoiceReview.tsx`, `InvoiceReview.test.tsx`) and shared room reconciliation (`report.mjs`). |
+| `web/src/lib/invoiceReviewHelpers.ts` | Local history projection (deduplicated across cases and archived receipts) and reference normalization helper. |
 | `web/src/fair.test.ts` / `web/src/recommend.test.ts` / `web/src/challenge.test.tsx` | Isolated Vitest suites for Step 13 Fair Funding, Step 14 recommendations, and Step 15 Community Challenges. |
