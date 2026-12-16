@@ -1,4 +1,4 @@
-export type AnimalSpecies = 'dog' | 'cat'
+export type AnimalSpecies = 'dog' | 'cat' | 'other' | 'unknown'
 
 export type CaseStatus = 'open' | 'pending' | 'overdue' | 'flagged' | 'funded'
 

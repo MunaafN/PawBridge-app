@@ -27,6 +27,7 @@ const EXPENSE_CATEGORIES = [
   'Preventive Care',
   'Recovery Care',
   'Nutrition & Supplies',
+  'Other',
 ] as const
 
 const STATUS_BADGE_MAP: Record<
@@ -111,7 +112,14 @@ export function ShelterDashboard({
       id: `case-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: cleanName,
       species,
-      ageLabel: species === 'cat' ? 'Fictional Cat Case' : 'Fictional Dog Case',
+      ageLabel:
+        species === 'cat'
+          ? 'Fictional Cat Case'
+          : species === 'dog'
+            ? 'Fictional Dog Case'
+            : species === 'other'
+              ? 'Fictional Animal Case (Other)'
+              : 'Fictional Animal Case (Unknown species)',
       shelter: cleanShelter,
       location: 'Malaysia (Demo)',
       expense: cleanExpense,
@@ -257,6 +265,8 @@ export function ShelterDashboard({
             >
               <option value="dog">Dog</option>
               <option value="cat">Cat</option>
+              <option value="other">Other</option>
+              <option value="unknown">Unknown</option>
             </select>
           </div>
 

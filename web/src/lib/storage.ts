@@ -1,11 +1,55 @@
-import { SEED_CASES, type AnimalCase, type CaseStatus } from '@/data/seedCases'
+import { SEED_CASES, type AnimalCase, type AnimalSpecies, type CaseStatus } from '@/data/seedCases'
 import type { StrategyKey } from '@/lib/planner'
+import type { Preference14, Taste14 } from '@/lib/recommendations'
 import type { SimulationReceipt } from '@/components/ReceiptView'
 
-export const STORAGE_KEY = 'pawbridge.sim.v2'
-export const LOCK_NAME = 'pawbridge-sim-state'
-export const SYNC_CHANNEL_NAME = 'pawbridge-sim-sync'
+export const STORAGE_KEY = 'pawbridge.sim.v3'
+export const LEGACY_STORAGE_KEY = 'pawbridge.sim.v2'
+export const PREF_STORAGE_KEY = 'pawbridge.prefs.v1'
+export const LOCK_NAME = 'pawbridge-sim-state-v3'
+export const SYNC_CHANNEL_NAME = 'pawbridge-sim-sync-v3'
 export const MAX_CASES = 100
+export const MAX_HISTORY = 5
+
+export interface PersistedState {
+  version: 3
+  revision: number
+  cases: AnimalCase[]
+  giftInput: string
+  startingPool: number
+  poolInput: string
+  hasConfirmedOnce: boolean
+  receipts: SimulationReceipt[]
+  selectedStrategy: StrategyKey
+  requiredCaseId: string | null
+}
+
+export interface PreferenceState {
+  version: 1
+  revision: number
+  preferences: Preference14
+  optInHistory: boolean
+  history: Taste14[]
+  views: Record<string, number>
+}
+
+const VALID_STATUSES = new Set<CaseStatus>([
+  'open',
+  'pending',
+  'overdue',
+  'flagged',
+  'funded',
+])
+const VALID_SPECIES = new Set<AnimalSpecies>(['dog', 'cat', 'other', 'unknown'])
+const VALID_STRATEGIES = new Set<StrategyKey>(['optimized', 'earliest', 'fair'])
+const VALID_PREF_SPECIES = new Set(['cat', 'dog', 'other'])
+const VALID_PREF_CATEGORIES = new Set([
+  'vet',
+  'preventive',
+  'recovery',
+  'nutrition',
+  'other',
+])
 
 export function generateReceiptId(sequenceNumber: number): string {
   const seq = String(sequenceNumber).padStart(4, '0')
@@ -28,30 +72,9 @@ export function broadcastStateSync(revision: number): void {
   }
 }
 
-export interface PersistedState {
-  version: 2
-  revision: number
-  cases: AnimalCase[]
-  giftInput: string
-  startingPool: number
-  poolInput: string
-  hasConfirmedOnce: boolean
-  receipts: SimulationReceipt[]
-  selectedStrategy: StrategyKey
-  requiredCaseId: string | null
-}
-
-const VALID_STATUSES = new Set<CaseStatus>([
-  'open',
-  'pending',
-  'overdue',
-  'flagged',
-  'funded',
-])
-
 export function createDefaultState(): PersistedState {
   return {
-    version: 2,
+    version: 3,
     revision: 0,
     cases: SEED_CASES.map((c) => ({ ...c })),
     giftInput: '20',
@@ -61,6 +84,17 @@ export function createDefaultState(): PersistedState {
     receipts: [],
     selectedStrategy: 'optimized',
     requiredCaseId: null,
+  }
+}
+
+export function createDefaultPreferenceState(): PreferenceState {
+  return {
+    version: 1,
+    revision: 0,
+    preferences: {},
+    optInHistory: false,
+    history: [],
+    views: {},
   }
 }
 
@@ -76,15 +110,18 @@ function isNonEmptyString(s: unknown): s is string {
   return typeof s === 'string' && s.trim().length > 0
 }
 
-const VALID_STRATEGIES = new Set<StrategyKey>(['optimized', 'earliest', 'fair'])
-
-export function isValidCase(item: unknown): item is AnimalCase {
+export function isValidCase(item: unknown, allowMissingSpecies = false): item is AnimalCase {
   if (!item || typeof item !== 'object') return false
   const c = item as Record<string, unknown>
+  const speciesValid =
+    c.species === undefined
+      ? allowMissingSpecies
+      : typeof c.species === 'string' && VALID_SPECIES.has(c.species as AnimalSpecies)
+
   if (
     !isNonEmptyString(c.id) ||
     !isNonEmptyString(c.name) ||
-    (c.species !== 'dog' && c.species !== 'cat') ||
+    !speciesValid ||
     !isNonEmptyString(c.shelter) ||
     !isNonEmptyString(c.expense) ||
     typeof c.category !== 'string' ||
@@ -113,7 +150,7 @@ export function isValidCase(item: unknown): item is AnimalCase {
   })
 }
 
-export function isValidReceipt(item: unknown): item is SimulationReceipt {
+export function isValidReceipt(item: unknown, allowMissingSpecies = false): item is SimulationReceipt {
   if (!item || typeof item !== 'object') return false
   const r = item as Record<string, unknown>
   if (
@@ -134,12 +171,11 @@ export function isValidReceipt(item: unknown): item is SimulationReceipt {
     !isNonNegativeInt(r.unusedGift) ||
     !Array.isArray(r.items) ||
     r.items.length === 0 ||
-    !r.items.every(isValidCase)
+    !r.items.every((it) => isValidCase(it, allowMissingSpecies))
   ) {
     return false
   }
 
-  // Enforce mathematical & financial invariants
   if (r.donorShare + r.sponsorMatch !== r.totalFunded) return false
   if (r.donorShare + r.unusedGift !== r.giftCeiling) return false
   if (r.poolBefore - r.sponsorMatch !== r.poolAfter) return false
@@ -149,7 +185,6 @@ export function isValidReceipt(item: unknown): item is SimulationReceipt {
   const itemsSum = r.items.reduce((sum, itemCase) => sum + itemCase.remainingRM, 0)
   if (itemsSum !== r.totalFunded) return false
 
-  // No duplicate case or invoice IDs within a single receipt
   const itemIds = new Set<string>()
   const itemInvoices = new Set<string>()
   for (const itemCase of r.items) {
@@ -190,7 +225,6 @@ function hasValidReceiptHistory(
   if (!hasConfirmedOnce && receipts.length > 0) return false
 
   if (receipts.length > 0) {
-    // Receipts are stored newest-first: [newest, ..., oldest]
     const oldest = receipts[receipts.length - 1]
     if (oldest.poolBefore !== startingPool) return false
 
@@ -212,31 +246,36 @@ function hasValidReceiptHistory(
   return true
 }
 
-export function loadPersistedState(): {
-  state: PersistedState
-  corruptRecovered: boolean
-} {
+function parseAndValidateState(
+  raw: string,
+  expectedVersion: 2 | 3,
+): { state: PersistedState | null; futureSchema: boolean } {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) {
-      return { state: createDefaultState(), corruptRecovered: false }
-    }
     const parsed = JSON.parse(raw) as Record<string, unknown>
+    if (!parsed || typeof parsed !== 'object') {
+      return { state: null, futureSchema: false }
+    }
+    if (typeof parsed.version === 'number' && parsed.version > 3) {
+      return { state: null, futureSchema: true }
+    }
+    if (parsed.version !== expectedVersion) {
+      return { state: null, futureSchema: false }
+    }
+
     const revision =
-      typeof parsed?.revision === 'number' &&
+      typeof parsed.revision === 'number' &&
       Number.isSafeInteger(parsed.revision) &&
       parsed.revision >= 0
         ? parsed.revision
         : 0
 
+    const allowMissingSpecies = expectedVersion === 2
+
     if (
-      !parsed ||
-      typeof parsed !== 'object' ||
-      parsed.version !== 2 ||
       !Array.isArray(parsed.cases) ||
       parsed.cases.length === 0 ||
       parsed.cases.length > MAX_CASES ||
-      !parsed.cases.every(isValidCase) ||
+      !parsed.cases.every((c) => isValidCase(c, allowMissingSpecies)) ||
       !hasValidCaseUniqueness(parsed.cases) ||
       typeof parsed.giftInput !== 'string' ||
       !isNonNegativeInt(parsed.startingPool) ||
@@ -244,7 +283,7 @@ export function loadPersistedState(): {
       typeof parsed.poolInput !== 'string' ||
       typeof parsed.hasConfirmedOnce !== 'boolean' ||
       !Array.isArray(parsed.receipts) ||
-      !parsed.receipts.every(isValidReceipt) ||
+      !parsed.receipts.every((r) => isValidReceipt(r, allowMissingSpecies)) ||
       !hasValidReceiptHistory(
         parsed.receipts,
         parsed.startingPool,
@@ -254,48 +293,109 @@ export function loadPersistedState(): {
       typeof parsed.selectedStrategy !== 'string' ||
       !VALID_STRATEGIES.has(parsed.selectedStrategy as StrategyKey)
     ) {
-      window.localStorage.removeItem(STORAGE_KEY)
-      return { state: createDefaultState(), corruptRecovered: true }
+      return { state: null, futureSchema: false }
     }
 
     const requiredCaseId =
       typeof parsed.requiredCaseId === 'string' ? parsed.requiredCaseId : null
 
-    // Migrate legacy cases without eligibleSkips to 0 cleanly
-    const migratedCases: AnimalCase[] = parsed.cases.map((c) => ({
+    const normalizedCases: AnimalCase[] = parsed.cases.map((c) => ({
       ...c,
+      species: c.species ?? 'unknown',
       eligibleSkips: c.eligibleSkips ?? 0,
     }))
-    const migratedReceipts: SimulationReceipt[] = parsed.receipts.map((r) => ({
+    const normalizedReceipts: SimulationReceipt[] = parsed.receipts.map((r) => ({
       ...r,
       items: r.items.map((item) => ({
         ...item,
+        species: item.species ?? 'unknown',
         eligibleSkips: item.eligibleSkips ?? 0,
       })),
     }))
 
     return {
       state: {
-        version: 2,
-        revision,
-        cases: migratedCases,
+        version: 3,
+        revision: expectedVersion === 2 ? Math.max(1, revision) : revision,
+        cases: normalizedCases,
         giftInput: parsed.giftInput,
         startingPool: parsed.startingPool,
         poolInput: parsed.poolInput,
         hasConfirmedOnce: parsed.hasConfirmedOnce,
-        receipts: migratedReceipts,
+        receipts: normalizedReceipts,
         selectedStrategy: parsed.selectedStrategy as StrategyKey,
         requiredCaseId,
       },
-      corruptRecovered: false,
+      futureSchema: false,
     }
   } catch {
-    try {
+    return { state: null, futureSchema: false }
+  }
+}
+
+export function loadPersistedState(): {
+  state: PersistedState
+  corruptRecovered: boolean
+  migratedFromLegacy: boolean
+  futureSchemaDetected: boolean
+} {
+  try {
+    const rawV3 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV3) {
+      const { state, futureSchema } = parseAndValidateState(rawV3, 3)
+      if (futureSchema) {
+        return {
+          state: createDefaultState(),
+          corruptRecovered: false,
+          migratedFromLegacy: false,
+          futureSchemaDetected: true,
+        }
+      }
+      if (state) {
+        return {
+          state,
+          corruptRecovered: false,
+          migratedFromLegacy: false,
+          futureSchemaDetected: false,
+        }
+      }
       window.localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // ignore storage errors
+      return {
+        state: createDefaultState(),
+        corruptRecovered: true,
+        migratedFromLegacy: false,
+        futureSchemaDetected: false,
+      }
     }
-    return { state: createDefaultState(), corruptRecovered: true }
+
+    // No v3 record exists: attempt one-time migration from legacy v2 key without deleting or mutating v2
+    const rawV2 = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+    if (rawV2) {
+      const { state: migrated } = parseAndValidateState(rawV2, 2)
+      if (migrated) {
+        savePersistedState(migrated)
+        return {
+          state: migrated,
+          corruptRecovered: false,
+          migratedFromLegacy: true,
+          futureSchemaDetected: false,
+        }
+      }
+    }
+
+    return {
+      state: createDefaultState(),
+      corruptRecovered: false,
+      migratedFromLegacy: false,
+      futureSchemaDetected: false,
+    }
+  } catch {
+    return {
+      state: createDefaultState(),
+      corruptRecovered: true,
+      migratedFromLegacy: false,
+      futureSchemaDetected: false,
+    }
   }
 }
 
@@ -304,6 +404,16 @@ export function savePersistedState(state: PersistedState): {
   error?: string
 } {
   try {
+    const existingRaw = window.localStorage.getItem(STORAGE_KEY)
+    if (existingRaw) {
+      const parsed = JSON.parse(existingRaw) as { version?: unknown }
+      if (typeof parsed?.version === 'number' && parsed.version > 3) {
+        return {
+          ok: false,
+          error: 'Newer storage schema detected; refusing to overwrite.',
+        }
+      }
+    }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     return { ok: true }
   } catch {
@@ -314,18 +424,93 @@ export function savePersistedState(state: PersistedState): {
   }
 }
 
-export function clearPersistedState(): void {
+export function loadPreferenceState(): PreferenceState {
   try {
-    window.localStorage.removeItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(PREF_STORAGE_KEY)
+    if (!raw) return createDefaultPreferenceState()
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) {
+      return createDefaultPreferenceState()
+    }
+
+    const prefsRaw = parsed.preferences as Record<string, unknown> | undefined
+    const preferences: Preference14 = {}
+    if (prefsRaw && typeof prefsRaw === 'object') {
+      if (typeof prefsRaw.species === 'string' && VALID_PREF_SPECIES.has(prefsRaw.species)) {
+        preferences.species = prefsRaw.species as Preference14['species']
+      }
+      if (
+        typeof prefsRaw.category === 'string' &&
+        VALID_PREF_CATEGORIES.has(prefsRaw.category)
+      ) {
+        preferences.category = prefsRaw.category as Preference14['category']
+      }
+    }
+
+    const optInHistory = typeof parsed.optInHistory === 'boolean' ? parsed.optInHistory : false
+
+    const history: Taste14[] = []
+    if (Array.isArray(parsed.history)) {
+      for (const h of parsed.history.slice(-MAX_HISTORY)) {
+        if (h && typeof h === 'object') {
+          const item = h as Record<string, unknown>
+          const sp =
+            typeof item.species === 'string' &&
+            (VALID_PREF_SPECIES.has(item.species) || item.species === 'unknown')
+              ? (item.species as Taste14['species'])
+              : 'unknown'
+          const cat =
+            typeof item.category === 'string' &&
+            (VALID_PREF_CATEGORIES.has(item.category) || item.category === 'unknown')
+              ? (item.category as Taste14['category'])
+              : 'unknown'
+          if (sp !== 'unknown' || cat !== 'unknown') {
+            history.push({ species: sp, category: cat })
+          }
+        }
+      }
+    }
+
+    const views: Record<string, number> = {}
+    if (parsed.views && typeof parsed.views === 'object' && !Array.isArray(parsed.views)) {
+      for (const [k, v] of Object.entries(parsed.views as Record<string, unknown>)) {
+        if (isNonNegativeInt(v)) {
+          views[k] = v
+        }
+      }
+    }
+
+    return {
+      version: 1,
+      revision: isNonNegativeInt(parsed.revision) ? parsed.revision : 0,
+      preferences,
+      optInHistory,
+      history,
+      views,
+    }
   } catch {
-    // ignore
+    return createDefaultPreferenceState()
   }
 }
 
-/**
- * Serializes cross-tab mutations using Web Locks API when supported,
- * falling back to direct execution in environments without navigator.locks.
- */
+export function savePreferenceState(state: PreferenceState): void {
+  try {
+    window.localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Fallback gracefully if optional preference storage fails
+  }
+}
+
+export function appendTasteHistory(
+  current: Taste14[],
+  entry: Taste14,
+): Taste14[] {
+  if (entry.species === 'unknown' && entry.category === 'unknown') {
+    return current
+  }
+  return [...current, entry].slice(-MAX_HISTORY)
+}
+
 export async function commitWithLock<T>(task: () => Promise<T> | T): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return navigator.locks.request(LOCK_NAME, async () => await task())

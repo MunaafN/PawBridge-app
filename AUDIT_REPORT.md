@@ -75,7 +75,7 @@ Eligible `'open'` cases are mapped in stable order to `[remainingRM, daysLeft]` 
 
 ## 6. Storage Mechanism
 
-- **Browser `localStorage` (`pawbridge.sim.v2`)** with monotonic `revision` tracking via `web/src/lib/storage.ts`, cross-tab `storage` event + `BroadcastChannel` (`pawbridge-sim-sync`) synchronization, unique receipt IDs (`SIM-XXXX-YYYY`), and `navigator.locks` (`commitWithLock`) serialization where supported.
+- **Browser `localStorage` (`pawbridge.sim.v3` + `pawbridge.prefs.v1`)** with monotonic `revision` tracking via `web/src/lib/storage.ts`, cross-tab `storage` event + `BroadcastChannel` (`pawbridge-sim-sync-v3`) synchronization, unique receipt IDs (`SIM-XXXX-YYYY`), and `navigator.locks` (`commitWithLock` on `pawbridge-sim-state-v3`) serialization where supported. Legacy `pawbridge.sim.v2` data is safely migrated once into `v3` without deleting `v2` or accepting `v2` storage events.
 - Enforces strict receipt-item and balance-history invariants (`donorShare + sponsorMatch === totalFunded`, `donorShare + unusedGift === giftCeiling`, `poolBefore - sponsorMatch === poolAfter`, `sum(items) === totalFunded`, unique receipt/invoice IDs).
 - On load or cross-tab sync, corrupt/inconsistent JSON triggers a safe reset to `SEED_CASES` with a visible recovery banner.
 
@@ -90,7 +90,8 @@ All commands were executed after the final code edit and exited with code `0`:
 | `node test.mjs` | `fixtures.json` parity, bounds, sponsor-match invariants | Passed (`Parity, validation and sponsor checks passed`) |
 | `node check-quotes.mjs` | `quote-fixtures.json` (300 scenarios, 600 complete quotes) | Passed (`600 complete quotes match Python`) |
 | `node test-fair.mjs` | `fair-fixtures.json` (300 Fair Funding quotes, 300 skip updates, bounds) | Passed (`PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs`) |
-| `npm test --prefix web` | Vitest + Testing Library (`fair.test.ts` + `App.test.tsx`, 21 tests) | Passed (`21 passed`, including STEP13 isolated checks, Fair Funding selection & skip history, restricted gift non-increment, legacy migration, two-tab conflict rejection, and reload persistence) |
+| `node test-recommend.mjs` | `ranking-fixtures.json` (500 ordered ID comparisons, cold start, history override) | Passed (`PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs`) |
+| `npm test --prefix web` | Vitest + Testing Library (`recommend.test.ts` + `fair.test.ts` + `App.test.tsx`, 25 tests) | Passed (`25 passed`, including Step 14 ML recommendations, opt-in history privacy, legacy v2->v3 migration, STEP13 Fair Funding, two-tab conflict rejection, and reload persistence) |
 | `npm run lint --prefix web` | `oxlint` across 26 files | Passed (`0 warnings, 0 errors`) |
 | `npm run build --prefix web` | `tsc -b && vite build` | Passed (`web/dist` generated) |
 

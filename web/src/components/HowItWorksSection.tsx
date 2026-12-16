@@ -108,6 +108,22 @@ const FIVE_VISITOR_DATA = [
   },
 ]
 
+const REC_MIXED_METRICS = [
+  { method: 'Original order', precision3: 0.2178, recall3: 0.3267, ndcg3: 0.2622 },
+  { method: 'Deadline ordering', precision3: 0.2748, recall3: 0.4123, ndcg3: 0.3477 },
+  { method: 'Explicit prefs', precision3: 0.397, recall3: 0.5955, ndcg3: 0.5427 },
+  { method: 'ML (no history)', precision3: 0.411, recall3: 0.6164, ndcg3: 0.5615 },
+  { method: 'ML (opt-in history)', precision3: 0.479, recall3: 0.7185, ndcg3: 0.6575 },
+]
+
+const REC_CONDITION_NDCG = [
+  { condition: 'Mixed', deadline: 0.3477, mlNoHistory: 0.5615, optInHistory: 0.6575 },
+  { condition: 'Cold start', deadline: 0.3477, mlNoHistory: 0.3477, optInHistory: 0.3477 },
+  { condition: 'History', deadline: 0.3477, mlNoHistory: 0.3477, optInHistory: 0.6327 },
+  { condition: 'Drift (changed)', deadline: 0.3416, mlNoHistory: 0.3416, optInHistory: 0.2222 },
+  { condition: 'Neutral', deadline: 0.436, mlNoHistory: 0.3561, optInHistory: 0.3239 },
+]
+
 export function HowItWorksSection() {
   return (
     <section aria-labelledby="methodology-heading" className="mx-auto max-w-4xl space-y-8">
@@ -479,6 +495,146 @@ export function HowItWorksSection() {
           <p>
             <strong className="text-[#1A2420]">Ablation uncertainty (Fair minus No history):</strong>{' '}
             Removing the skip-history bonus gives 2.260 open ≥ 2 skips vs 2.228 for Fair (difference −0.032, 95% CI [−0.065, 0.001]). Because the interval crosses zero, this synthetic experiment cannot reliably attribute the overall improvement to the history term alone. No allocation strategy performs best across every metric, and no real-world donation increase is claimed.
+          </p>
+        </div>
+      </div>
+
+      {/* Personalized Campaign Recommendations (Step 14 ML Ranker) */}
+      <div className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-6">
+        <div>
+          <Badge variant="amber" className="mb-1.5">
+            Synthetic Evaluation • Separate Training &amp; Held-Out Seeds (metrics.txt)
+          </Badge>
+          <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            6. Personalized Campaign Recommendations (Pairwise Logistic Ranker)
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5952]">
+            Browser-based inference in <span className="font-mono-code">recommend.mjs</span> uses a 7-feature pairwise logistic learning-to-rank model trained on{' '}
+            <strong className="text-[#1A2420]">11,093 synthetic preference pairs</strong> (species preference: 1,711; expense preference: 2,532; species history: 2,020; expense history: 2,702; deadline: 1,061; eligible skips: 656; low exposure: 477) and evaluated on held-out seeds (41,000–41,999). With no preferences or history, it falls back cleanly to deadline order.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Chart 1: Precision@3 */}
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              Mixed scenario (906/1,000 sessions): Precision@3
+            </h4>
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={REC_MIXED_METRICS} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="method" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 0.8]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v) => [Number(v).toFixed(4), 'Precision@3']}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Bar dataKey="precision3" name="Precision@3" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Chart 2: Recall@3 */}
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              Mixed scenario (906/1,000 sessions): Recall@3
+            </h4>
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={REC_MIXED_METRICS} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="method" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 0.8]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v) => [Number(v).toFixed(4), 'Recall@3']}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Bar dataKey="recall3" name="Recall@3" fill="#B45309" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Chart 3: NDCG@3 */}
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              Mixed scenario (906/1,000 sessions): NDCG@3
+            </h4>
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={REC_MIXED_METRICS} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="method" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 0.8]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v) => [Number(v).toFixed(4), 'NDCG@3']}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Bar dataKey="ndcg3" name="NDCG@3" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Chart 4: Performance under changing donor preferences */}
+          <div>
+            <h4 className="mb-2 text-xs font-semibold text-[#1A2420]">
+              NDCG@3 under changing donor preferences (synthetic)
+            </h4>
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={REC_CONDITION_NDCG} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4DDD0" vertical={false} />
+                  <XAxis dataKey="condition" tick={{ fill: '#1A2420', fontSize: 10 }} />
+                  <YAxis domain={[0, 0.8]} tick={{ fill: '#4B5952', fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v, name) => [Number(v).toFixed(4), String(name)]}
+                    contentStyle={{ backgroundColor: '#FAF7F2', border: '1px solid #CFC5B4', borderRadius: '6px', fontSize: '12px' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="deadline" name="Deadline" fill="#CFC5B4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="mlNoHistory" name="ML (no history)" fill="#1B4332" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="optInHistory" name="ML (opt-in)" fill="#B45309" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#E4DDD0] text-[#4B5952]">
+                <th className="py-2 pr-4 font-semibold">Ranker (Mixed 906/1,000)</th>
+                <th className="py-2 pr-4 font-semibold">Precision@3</th>
+                <th className="py-2 pr-4 font-semibold">Recall@3</th>
+                <th className="py-2 font-semibold">NDCG@3</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4DDD0] font-mono-code tabular-nums text-[#1A2420]">
+              {REC_MIXED_METRICS.map((row) => (
+                <tr key={row.method} className={row.method === 'ML (opt-in history)' ? 'bg-[#E8F0EB]/45 font-semibold' : ''}>
+                  <td className="py-2 pr-4 font-sans">{row.method}</td>
+                  <td className="py-2 pr-4">{row.precision3.toFixed(4)}</td>
+                  <td className="py-2 pr-4">{row.recall3.toFixed(4)}</td>
+                  <td className="py-2">{row.ndcg3.toFixed(4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-md border border-[#E4DDD0] bg-[#FAF7F2] p-3.5 text-xs leading-relaxed text-[#4B5952] space-y-1.5">
+          <p className="font-semibold text-[#1A2420]">
+            Cold-start, changed-taste (drift) &amp; privacy limitations (synthetic)
+          </p>
+          <p>
+            In mixed testing, the default ranker without history scores <strong className="text-[#1A2420]">0.5615</strong> NDCG@3 versus <strong className="text-[#1A2420]">0.5427</strong> for explicit preferences and <strong className="text-[#1A2420]">0.3477</strong> for deadline fallback; <strong className="text-[#1A2420]">0.6575</strong> applies only when opt-in history is enabled. However, when donor preferences change (<strong className="text-[#1A2420]">drift</strong>: 0.2222 opt-in vs 0.3416 deadline, diff −0.1195) or are <strong className="text-[#1A2420]">neutral</strong> (0.3239 opt-in vs 0.4360 deadline, diff −0.1121), historical preferences reduce performance. Training and evaluation share synthetic generator assumptions and do not prove real-world donation conversion.
+          </p>
+          <p>
+            <strong className="text-[#1A2420]">Privacy &amp; Python source:</strong> History is opt-in, stores only the last 5 directly confirmed <span className="font-mono-code">(species, category)</span> pairs in <span className="font-mono-code">localStorage</span> without names, medical text, or amounts, and can be cleared anytime. In the repository, <span className="font-mono-code">recommend.py</span> and <span className="font-mono-code">eval14.py</span> are source cells run in order (<span className="font-mono-code">eval14.py</span> depends on <span className="font-mono-code">recommend.py</span>).
           </p>
         </div>
       </div>

@@ -11,7 +11,12 @@
 | `test.mjs` | Node.js parity, validation, and sponsor-match invariant test suite against `fixtures.json`. |
 | `check-quotes.mjs` | Node.js verification suite checking `600` complete `quote()` and `earliest()` outputs against `quote-fixtures.json`. |
 | `test-fair.mjs` | Node.js verification suite checking `300` Fair Funding quotes, `300` skip-history updates, bounds, and restricted gifts. |
-| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v3; v2 backed up at `D:\PawBridge-v2-backup.ipynb`). |
+| `recommend.mjs` / `recommend.d.mts` | Browser-based pairwise logistic ranker (`recommend`) ordering up to 3 individually affordable open bills. |
+| `ranking-weights.mjs` | Trained 7-feature logistic ranking coefficients used by `recommend.mjs`. |
+| `recommend.py` / `eval14.py` | Python source cells run in order (`eval14.py` depends on `recommend.py`) to train and evaluate the Step 14 ranker. |
+| `ranking-fixtures.json` / `metrics.txt` | 500 recommendation parity fixtures and held-out synthetic evaluation metrics (`mixed`, `cold`, `history`, `drift`, `neutral`). |
+| `test-recommend.mjs` | Node.js verification suite checking 500 ordered ID comparisons, cold start, history override, and invalid inputs. |
+| `PawBridge.ipynb` | Canonical Kaggle CPU notebook (upgraded from v4; v3 backed up at `D:\PawBridge-v3-backup.ipynb`). |
 | `fixtures.json` | 30 synthetic test cases with expected optimal selections used by `test.mjs`. |
 | `results.txt` | Synthetic benchmark outputs (max gap `RM120` and `RM250`) displayed in the Methodology view. |
 | `README.md` | Public-ready project documentation (setup, demo steps, attribution, provenance, limitations, cost assumptions, and verified outcomes). |
@@ -46,4 +51,7 @@
 | `web/src/components/SponsorDashboard.tsx` | Sponsor pool metrics, lock status, utilization chart, and funded-items ledger. |
 | `web/src/components/ReceiptView.tsx` | Printable itemized receipts, session transaction summary, and opt-in anonymized share text. |
 | `web/src/components/HowItWorksSection.tsx` | Methodology view presenting the knapsack model, sponsor rule, and synthetic `results.txt` tables. |
-| `web/src/components/ui/*` | Reusable shadcn-style UI primitives (`button.tsx`, `card.tsx`, `badge.tsx`, `input.tsx`, `switch.tsx`, `dialog.tsx`). |
+| `web/src/types/recommend.d.ts` | TypeScript module declaration for `*recommend.mjs`. |
+| `web/src/lib/recommendations.ts` | Typed adapter mapping `AnimalCase` to `Bill14` and calling `recommend.mjs`. |
+| `web/src/components/RecommendationPanel.tsx` | Collapsible `"Find a bill to support"` panel with preference selectors, opt-in history, and up to 3 individual recommendations. |
+| `web/src/fair.test.ts` / `web/src/recommend.test.ts` | Isolated Vitest suites for Step 13 Fair Funding and Step 14 recommendation acceptance tests. |

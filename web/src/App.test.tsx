@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '@/App'
 import { SEED_CASES } from '@/data/seedCases'
-import { createDefaultState, STORAGE_KEY } from '@/lib/storage'
+import {
+  createDefaultState,
+  LEGACY_STORAGE_KEY,
+  PREF_STORAGE_KEY,
+  STORAGE_KEY,
+} from '@/lib/storage'
 
 describe('PawBridge Phase 1-3 End-to-End Flows', () => {
   beforeEach(() => {
@@ -387,6 +392,9 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(screen.getByText('RM71.062')).toBeInTheDocument()
     expect(screen.getByText(/Fair Funding & five consecutive donor simulation/i)).toBeInTheDocument()
     expect(screen.getByText('6.278')).toBeInTheDocument()
+    expect(screen.getByText(/Personalized Campaign Recommendations/i)).toBeInTheDocument()
+    expect(screen.getAllByText('0.5615').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('0.6575').length).toBeGreaterThanOrEqual(1)
   })
 
   it('supports Fair Funding selection, updates eligibleSkips on unrestricted commit, and clears on reset', async () => {
@@ -443,12 +451,13 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       selectedStrategy: 'optimized',
       requiredCaseId: null,
     }
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(legacyState))
+    window.localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(legacyState))
     const { unmount } = render(<App />)
     expect(
       screen.queryByText(/Corrupt or inconsistent local browser storage was detected/i),
     ).not.toBeInTheDocument()
     unmount()
+    window.localStorage.clear()
 
     // Invalid skip count (4 > 3) triggers recovery
     const invalidSkipState = {
@@ -460,5 +469,78 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(
       screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
     ).toBeInTheDocument()
+  })
+
+  it('supports Find a bill to support panel, preferences, opt-in history, view stability, and clearing', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Collapsed by default
+    const toggleBtn = screen.getByRole('button', { name: /Find a bill to support/i })
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
+
+    // Open panel -> By deadline fallback (Luna & Pepper RM20 fit within RM40)
+    await user.click(toggleBtn)
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('By deadline')).toBeInTheDocument()
+
+    // Select Cat preference -> Luna appears with Species preference reason, views stay stable on preference change
+    await user.selectOptions(screen.getByLabelText(/Animal preference/i), 'cat')
+    expect(screen.getByText('Personalized order')).toBeInTheDocument()
+    expect(screen.getByText('Species preference')).toBeInTheDocument()
+
+    // Browsing did NOT increment eligibleSkips
+    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
+
+    // Opt in to recent choices, then Review this bill on Luna and Confirm
+    await user.click(screen.getByRole('switch', { name: /Use recent choices/i }))
+    const reviewButtons = screen.getAllByRole('button', { name: /Review this bill/i })
+    await user.click(reviewButtons[0])
+    await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+
+    // Preference history recorded 1 direct selection in PREF_STORAGE_KEY without names or amounts
+    const rawPrefs = window.localStorage.getItem(PREF_STORAGE_KEY)
+    expect(rawPrefs).toBeTruthy()
+    expect(rawPrefs).not.toContain('Luna')
+    expect(rawPrefs).not.toContain('SIM-INV')
+    const parsedPrefs = JSON.parse(rawPrefs as string)
+    expect(parsedPrefs.history).toEqual([{ species: 'cat', category: 'preventive' }])
+
+    // Return to Planner (restriction was cleared automatically on confirmation) and clear preferences and history
+    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    await user.click(screen.getByRole('button', { name: /Clear preferences and history/i }))
+    const clearedPrefs = JSON.parse(window.localStorage.getItem(PREF_STORAGE_KEY) as string)
+    expect(clearedPrefs.history).toEqual([])
+    expect(clearedPrefs.optInHistory).toBe(false)
+  })
+
+  it('migrates legacy v2 storage to v3, ignores v2 storage events, and isolates reset', () => {
+    const legacyV2 = {
+      ...createDefaultState(),
+      version: 2,
+      revision: 3,
+      poolInput: '20',
+    }
+    window.localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(legacyV2))
+
+    render(<App />)
+    expect(
+      screen.getByText(/Migrated existing simulation data from an older browser build/i),
+    ).toBeInTheDocument()
+
+    // Migrated into v3 without deleting v2
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeTruthy()
+    expect(window.localStorage.getItem(LEGACY_STORAGE_KEY)).toBeTruthy()
+
+    // Firing a storage event on the legacy v2 key must be ignored
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: LEGACY_STORAGE_KEY,
+          newValue: JSON.stringify({ ...legacyV2, giftInput: '999' }),
+        }),
+      )
+    })
+    expect(screen.getByLabelText(/Your gift ceiling/i)).toHaveValue(20)
   })
 })

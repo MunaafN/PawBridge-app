@@ -43,6 +43,7 @@ export function CaseCard({
           <AnimalIllustration
             caseId={animalCase.id}
             name={animalCase.name}
+            species={animalCase.species}
             className="h-18 w-18 shrink-0 sm:h-20 sm:w-20"
           />
 

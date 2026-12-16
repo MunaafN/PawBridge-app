@@ -22,16 +22,27 @@ import {
   type StrategyKey,
 } from '@/lib/planner'
 import {
+  getRecommendations,
+  toTasteEntry,
+  type Preference14,
+} from '@/lib/recommendations'
+import {
+  appendTasteHistory,
   broadcastStateSync,
-  clearPersistedState,
   commitWithLock,
+  createDefaultPreferenceState,
   createDefaultState,
   generateReceiptId,
+  LEGACY_STORAGE_KEY,
   loadPersistedState,
+  loadPreferenceState,
+  PREF_STORAGE_KEY,
   savePersistedState,
+  savePreferenceState,
   STORAGE_KEY,
   SYNC_CHANNEL_NAME,
   type PersistedState,
+  type PreferenceState,
 } from '@/lib/storage'
 import { PawBridgeLogo } from '@/components/AnimalIllustration'
 import { CaseCard } from '@/components/CaseCard'
@@ -40,6 +51,7 @@ import { HowItWorksSection } from '@/components/HowItWorksSection'
 import { InvoiceDialog } from '@/components/InvoiceDialog'
 import { PlanComparison } from '@/components/PlanComparison'
 import { ReceiptView, type SimulationReceipt } from '@/components/ReceiptView'
+import { RecommendationPanel } from '@/components/RecommendationPanel'
 import { ShelterDashboard } from '@/components/ShelterDashboard'
 import { SponsorDashboard } from '@/components/SponsorDashboard'
 import { Badge } from '@/components/ui/badge'
@@ -97,8 +109,15 @@ function validateWholeRM(
 
 export function App() {
   const initialLoad = useMemo(() => loadPersistedState(), [])
+  const initialPrefLoad = useMemo(() => loadPreferenceState(), [])
   const [corruptRecovered, setCorruptRecovered] = useState(
     initialLoad.corruptRecovered,
+  )
+  const [migratedFromLegacy, setMigratedFromLegacy] = useState(
+    initialLoad.migratedFromLegacy,
+  )
+  const [futureSchemaDetected, setFutureSchemaDetected] = useState(
+    initialLoad.futureSchemaDetected,
   )
   const [storageWarning, setStorageWarning] = useState<string | null>(null)
 
@@ -121,12 +140,19 @@ export function App() {
     initialLoad.state.requiredCaseId,
   )
 
+  const [prefState, setPrefState] = useState<PreferenceState>(initialPrefLoad)
+  const [recOpen, setRecOpen] = useState(false)
+  const [frozenViews, setFrozenViews] = useState<Record<string, number>>(
+    initialPrefLoad.views,
+  )
+
   const [invoiceCase, setInvoiceCase] = useState<AnimalCase | null>(null)
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null)
   const [reviewError, setReviewError] = useState<string | null>(null)
   const [isCommitting, setIsCommitting] = useState(false)
   const committedSnapshotIds = useRef<Set<string>>(new Set())
   const skipNextSave = useRef(false)
+  const skipNextPrefSave = useRef(false)
 
   const applyPersistedState = (next: PersistedState) => {
     skipNextSave.current = true
@@ -157,7 +183,13 @@ export function App() {
       if (loaded.corruptRecovered) {
         setCorruptRecovered(true)
       }
+      if (loaded.futureSchemaDetected) {
+        setFutureSchemaDetected(true)
+      }
       applyPersistedState(loaded.state)
+      const latestPrefs = loadPreferenceState()
+      skipNextPrefSave.current = true
+      setPrefState(latestPrefs)
       setReviewSnapshot((prev) => {
         if (!prev) return null
         setReviewError(STALE_PREVIEW_MESSAGE)
@@ -166,6 +198,14 @@ export function App() {
     }
 
     const onStorage = (event: StorageEvent) => {
+      // Ignore legacy v2 storage events so older tabs cannot reset or overwrite v3 state
+      if (event.key === LEGACY_STORAGE_KEY) return
+      if (event.key === PREF_STORAGE_KEY) {
+        const latestPrefs = loadPreferenceState()
+        skipNextPrefSave.current = true
+        setPrefState(latestPrefs)
+        return
+      }
       if (event.key !== STORAGE_KEY && event.key !== null) return
       syncFromStorage()
     }
@@ -191,6 +231,15 @@ export function App() {
     }
   }, [])
 
+  // Persist preference state separately
+  useEffect(() => {
+    if (skipNextPrefSave.current) {
+      skipNextPrefSave.current = false
+      return
+    }
+    savePreferenceState(prefState)
+  }, [prefState])
+
   // Persist valid state to localStorage without overwriting newer revisions from another tab
   useEffect(() => {
     if (skipNextSave.current) {
@@ -203,7 +252,7 @@ export function App() {
     }
 
     savePersistedState({
-      version: 2,
+      version: 3,
       revision,
       cases,
       giftInput,
@@ -275,6 +324,109 @@ export function App() {
     () => new Set(activePlan ? activePlan.cases.map((c) => c.id) : []),
     [activePlan],
   )
+
+  const recommendationResult = useMemo(() => {
+    if (!inputsValid || requiredCaseId !== null) {
+      return { items: [], isDeadlineFallback: true }
+    }
+    return getRecommendations(
+      cases,
+      giftValidation.value as number,
+      poolValidation.value as number,
+      prefState.preferences,
+      prefState.optInHistory ? prefState.history : [],
+      frozenViews,
+    )
+  }, [
+    inputsValid,
+    requiredCaseId,
+    cases,
+    giftValidation.value,
+    poolValidation.value,
+    prefState.preferences,
+    prefState.optInHistory,
+    prefState.history,
+    frozenViews,
+  ])
+
+  const handleToggleRecOpen = () => {
+    if (!recOpen) {
+      const snapshotViews = { ...prefState.views }
+      setFrozenViews(snapshotViews)
+      if (inputsValid && requiredCaseId === null) {
+        const initialRecs = getRecommendations(
+          cases,
+          giftValidation.value as number,
+          poolValidation.value as number,
+          prefState.preferences,
+          prefState.optInHistory ? prefState.history : [],
+          snapshotViews,
+        )
+        if (initialRecs.items.length > 0) {
+          const nextViews = { ...prefState.views }
+          for (const rec of initialRecs.items) {
+            nextViews[rec.animalCase.id] = (nextViews[rec.animalCase.id] ?? 0) + 1
+          }
+          setPrefState((prev) => ({
+            ...prev,
+            revision: prev.revision + 1,
+            views: nextViews,
+          }))
+        }
+      }
+      setRecOpen(true)
+    } else {
+      setRecOpen(false)
+    }
+  }
+
+  const handleChangePreferences = (next: Preference14) => {
+    setPrefState((prev) => ({
+      ...prev,
+      revision: prev.revision + 1,
+      preferences: next,
+    }))
+  }
+
+  const handleToggleOptInHistory = (nextOptIn: boolean) => {
+    setPrefState((prev) => ({
+      ...prev,
+      revision: prev.revision + 1,
+      optInHistory: nextOptIn,
+    }))
+  }
+
+  const handleClearPreferencesAndHistory = () => {
+    setPrefState((prev) => ({
+      ...prev,
+      revision: prev.revision + 1,
+      preferences: {},
+      optInHistory: false,
+      history: [],
+    }))
+  }
+
+  const handleReviewRecommendedBill = (animalCase: AnimalCase) => {
+    if (!inputsValid) return
+    setRequiredCaseId(animalCase.id)
+    const restrictedPlans = computeAllPlans(
+      [animalCase],
+      giftValidation.value as number,
+      poolValidation.value as number,
+    )
+    const chosenPlan = restrictedPlans[selectedStrategy]
+    if (chosenPlan.cases.length === 0) return
+    setReviewError(null)
+    setReviewSnapshot({
+      snapshotId: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      revision,
+      gift: giftValidation.value as number,
+      pool: poolValidation.value as number,
+      strategy: chosenPlan.strategy,
+      eligibleCaseIds: [animalCase.id],
+      plan: chosenPlan,
+    })
+  }
 
   const canConfirm = Boolean(
     inputsValid && activePlan && activePlan.cases.length > 0,
@@ -433,7 +585,7 @@ export function App() {
         const nextRevision = revision + 1
 
         const nextState: PersistedState = {
-          version: 2,
+          version: 3,
           revision: nextRevision,
           cases: nextCases,
           giftInput,
@@ -449,6 +601,21 @@ export function App() {
         if (!writeResult.ok && writeResult.error) {
           setStorageWarning(writeResult.error)
         } else {
+          // Record taste history ONLY on confirmed direct selection when opted in
+          if (Boolean(requiredCaseId) && prefState.optInHistory && recomputed.cases.length === 1) {
+            const nextHist = appendTasteHistory(
+              prefState.history,
+              toTasteEntry(recomputed.cases[0]),
+            )
+            const nextPrefs: PreferenceState = {
+              ...prefState,
+              revision: prefState.revision + 1,
+              history: nextHist,
+            }
+            savePreferenceState(nextPrefs)
+            skipNextPrefSave.current = true
+            setPrefState(nextPrefs)
+          }
           broadcastStateSync(nextRevision)
         }
 
@@ -478,18 +645,28 @@ export function App() {
   }
 
   const handleResetDemo = () => {
-    clearPersistedState()
     const nextRevision = revision + 1
     const fresh: PersistedState = {
       ...createDefaultState(),
       revision: nextRevision,
     }
+    const freshPrefs: PreferenceState = {
+      ...createDefaultPreferenceState(),
+      revision: prefState.revision + 1,
+    }
     savePersistedState(fresh)
+    savePreferenceState(freshPrefs)
+    skipNextPrefSave.current = true
+    setPrefState(freshPrefs)
+    setFrozenViews({})
+    setRecOpen(false)
     broadcastStateSync(nextRevision)
     applyPersistedState(fresh)
     setReviewSnapshot(null)
     setReviewError(null)
     setCorruptRecovered(false)
+    setMigratedFromLegacy(false)
+    setFutureSchemaDetected(false)
     setStorageWarning(null)
     navigate('planner')
   }
@@ -636,6 +813,48 @@ export function App() {
               ? `Active plan ${activePlan.label}: ${activePlan.cases.length} ${activePlan.cases.length === 1 ? 'bill' : 'bills'}, total RM${activePlan.quote.total}, donor RM${activePlan.quote.donor}, sponsor match RM${activePlan.quote.match}, unused gift RM${activePlan.quote.unused}.`
               : ''}
           </div>
+          {migratedFromLegacy && (
+            <div
+              role="status"
+              className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#1B4332]/25 bg-[#E8F0EB] px-4 py-3 text-xs text-[#1A2420]"
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                <span>
+                  Migrated existing simulation data from an older browser build. Open tabs running older builds must be refreshed; changes made on old builds after migration remain separate.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMigratedFromLegacy(false)}
+                className="font-semibold text-[#1B4332] underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {futureSchemaDetected && (
+            <div
+              role="alert"
+              className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7]/70 px-4 py-3 text-xs text-[#1A2420]"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
+                <span>
+                  A newer simulation schema was detected in browser storage. Existing saved data was preserved untouched and will not be overwritten.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFutureSchemaDetected(false)}
+                className="font-semibold text-[#92400E] underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           {corruptRecovered && (
             <div
               role="alert"
@@ -901,6 +1120,26 @@ export function App() {
                   </div>
                 </div>
               </section>
+
+              {/* Optional Personalized Bill Discovery */}
+              <RecommendationPanel
+                isOpen={recOpen}
+                onToggleOpen={handleToggleRecOpen}
+                inputsValid={inputsValid}
+                gift={giftValidation.value}
+                pool={poolValidation.value}
+                requiredCaseId={requiredCaseId}
+                onClearRestriction={() => setRequiredCaseId(null)}
+                preferences={prefState.preferences}
+                onChangePreferences={handleChangePreferences}
+                optInHistory={prefState.optInHistory}
+                onToggleOptInHistory={handleToggleOptInHistory}
+                historyCount={prefState.history.length}
+                onClearPreferencesAndHistory={handleClearPreferencesAndHistory}
+                recommendations={recommendationResult.items}
+                isDeadlineFallback={recommendationResult.isDeadlineFallback}
+                onReviewBill={handleReviewRecommendedBill}
+              />
 
               {/* Open Animal Cases */}
               <section aria-labelledby="cases-heading" className="space-y-4">

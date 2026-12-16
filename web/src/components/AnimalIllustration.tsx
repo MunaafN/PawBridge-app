@@ -25,13 +25,35 @@ export function PawBridgeLogo({ className = 'h-7 w-7' }: { className?: string })
 export function AnimalIllustration({
   caseId,
   name,
+  species,
   className = 'h-20 w-20',
 }: {
   caseId: string
   name: string
+  species?: 'dog' | 'cat' | 'other' | 'unknown'
   className?: string
 }) {
-  if (caseId === 'case-luna') {
+  if (species === 'other' || species === 'unknown') {
+    return (
+      <svg
+        viewBox="0 0 96 96"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        role="img"
+        aria-label={`Original illustration for ${name}`}
+      >
+        <rect width="96" height="96" rx="12" fill="#F3EDE2" />
+        <circle cx="48" cy="48" r="28" fill="#E8F0EB" />
+        <circle cx="36" cy="39" r="5" fill="#1B4332" />
+        <circle cx="48" cy="33" r="5" fill="#B45309" />
+        <circle cx="60" cy="39" r="5" fill="#1B4332" />
+        <ellipse cx="48" cy="54" rx="11" ry="9" fill="#1B4332" />
+      </svg>
+    )
+  }
+
+  if (caseId === 'case-luna' || species === 'cat') {
     return (
       <svg
         viewBox="0 0 96 96"
