@@ -156,8 +156,12 @@ export function PlanComparison({
 
                 <div className="mt-4 rounded-md border border-[#E4DDD0] bg-[#FAF7F2] p-3">
                   <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#4B5952]">
-                    <span>Completed bills ({plan.cases.length})</span>
-                    <span>{plan.totalPoints} deadline pts</span>
+                    <span>
+                      {plan.cases.length} {plan.cases.length === 1 ? 'bill' : 'bills'} completed
+                    </span>
+                    <span>
+                      {plan.totalPoints} {plan.totalPoints === 1 ? 'deadline pt' : 'deadline pts'}
+                    </span>
                   </div>
 
                   {hasBills ? (

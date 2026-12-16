@@ -177,7 +177,7 @@ export function ShelterDashboard({
             </h3>
           </div>
           <span className="font-mono-code text-xs text-[#4B5952]">
-            {cases.length} / {MAX_CASES} cases
+            {cases.length} / {MAX_CASES} {cases.length === 1 ? 'case' : 'cases'}
           </span>
         </div>
 

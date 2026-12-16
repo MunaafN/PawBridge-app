@@ -81,7 +81,7 @@ export function CaseCard({
               {animalCase.dueLabel}
             </Badge>
             <Badge variant="outline" title="Deadline-only weight (not medical priority)">
-              {weight} pts (deadline weight)
+              {weight} {weight === 1 ? 'pt' : 'pts'} (deadline weight)
             </Badge>
           </div>
         </div>

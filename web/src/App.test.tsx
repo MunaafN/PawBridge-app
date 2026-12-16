@@ -1,8 +1,9 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '@/App'
-import { STORAGE_KEY } from '@/lib/storage'
+import { SEED_CASES } from '@/data/seedCases'
+import { createDefaultState, STORAGE_KEY } from '@/lib/storage'
 
 describe('PawBridge Phase 1-3 End-to-End Flows', () => {
   beforeEach(() => {
@@ -91,7 +92,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(confirmBtn)
 
     // Redirected to Receipts
-    expect(screen.getByText('Receipt SIM-0001')).toBeInTheDocument()
+    expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
     expect(screen.getByText(/Milo — Post-tick fever/i)).toBeInTheDocument()
 
     // Check Sponsor Dashboard shows Starting RM20, Used RM17, Remaining RM3, Locked
@@ -151,7 +152,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     render(<App />)
 
     expect(
-      screen.getByText(/Corrupt or outdated local browser storage was detected/i),
+      screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: /What can RM20 finish today\?/i }),
@@ -174,14 +175,14 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.type(giftInput, '20')
     await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
-    expect(screen.getByText('Receipt SIM-0001')).toBeInTheDocument()
+    expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
 
     // Simulate page reload by unmounting and remounting
     unmount()
     window.location.hash = '#/receipts'
     render(<App />)
 
-    expect(screen.getByText('Receipt SIM-0001')).toBeInTheDocument()
+    expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
     expect(screen.getByText(/Luna — FVRCP booster/i)).toBeInTheDocument()
   })
 
@@ -201,5 +202,188 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       screen.getByText(/No open bills currently eligible for matching/i),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Review simulated gift/i })).not.toBeInTheDocument()
+  })
+
+  it('rejects valid JSON with malformed receipt items or inconsistent balances', () => {
+    const base = createDefaultState()
+    const badState = {
+      ...base,
+      revision: 1,
+      hasConfirmedOnce: true,
+      poolInput: '3',
+      receipts: [
+        {
+          receiptId: 'SIM-0001',
+          createdAt: 'Dec 16, 2026',
+          strategy: 'earliest',
+          strategyLabel: 'Earliest Deadline',
+          giftCeiling: 20,
+          poolBefore: 20,
+          poolAfter: 3,
+          totalFunded: 35,
+          donorShare: 18,
+          sponsorMatch: 99, // Inconsistent: 18 + 99 !== 35
+          unusedGift: 2,
+          items: [SEED_CASES[0]],
+        },
+      ],
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(badState))
+    render(<App />)
+
+    expect(
+      screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
+    ).toBeInTheDocument()
+  })
+
+  it('rejects null receipt items and duplicate receipt IDs in storage', () => {
+    const base = createDefaultState()
+    const dupState = {
+      ...base,
+      revision: 1,
+      hasConfirmedOnce: true,
+      poolInput: '0',
+      receipts: [
+        {
+          receiptId: 'SIM-0001',
+          createdAt: 'Dec 16, 2026',
+          strategy: 'optimized',
+          strategyLabel: 'PawBridge Optimized',
+          giftCeiling: 20,
+          poolBefore: 20,
+          poolAfter: 0,
+          totalFunded: 40,
+          donorShare: 20,
+          sponsorMatch: 20,
+          unusedGift: 0,
+          items: [null],
+        },
+      ],
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dupState))
+    render(<App />)
+
+    expect(
+      screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
+    ).toBeInTheDocument()
+  })
+
+  it('syncs cross-tab storage updates and invalidates stale open reviews', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Open review dialog in Tab 1
+    await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
+    expect(screen.getByText(/Review & confirm simulated allocation/i)).toBeInTheDocument()
+
+    // Simulate Tab 2 committing a transaction and firing a storage event
+    const tab2State = {
+      ...createDefaultState(),
+      revision: 1,
+      hasConfirmedOnce: true,
+      poolInput: '3',
+      cases: SEED_CASES.map((c, idx) => (idx === 0 ? { ...c, status: 'funded' } : c)),
+      receipts: [
+        {
+          receiptId: 'SIM-0001',
+          createdAt: 'Dec 16, 2026',
+          strategy: 'earliest',
+          strategyLabel: 'Earliest Deadline',
+          giftCeiling: 20,
+          poolBefore: 20,
+          poolAfter: 3,
+          totalFunded: 35,
+          donorShare: 18,
+          sponsorMatch: 17,
+          unusedGift: 2,
+          items: [SEED_CASES[0]],
+        },
+      ],
+    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tab2State))
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: STORAGE_KEY,
+          newValue: JSON.stringify(tab2State),
+        }),
+      )
+    })
+
+    expect(
+      screen.getByText(
+        /Your funding plan has changed because another tab updated the simulation\. Please review the latest allocation before confirming\./i,
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Confirm simulation/i })).toBeDisabled()
+  })
+
+  it('prevents two-tab overwrite when Tab 1 and Tab 2 both open dialogs and confirm sequentially', async () => {
+    const user = userEvent.setup()
+    const tab1 = render(<App />)
+    const tab2 = render(<App />)
+
+    const t1 = within(tab1.container)
+    const t2 = within(tab2.container)
+
+    // Tab 1 selects PawBridge Optimized; Tab 2 selects Earliest Deadline
+    await user.click(t1.getByRole('button', { name: /PawBridge Optimized/i }))
+    await user.click(t2.getByRole('button', { name: /Earliest Deadline/i }))
+
+    // Both tabs open their confirmation dialogs simultaneously
+    await user.click(t1.getByRole('button', { name: /Review simulated gift/i }))
+    fireEvent.click(t2.getByText(/Review simulated gift/i))
+
+    // Tab 1 confirms first -> Luna & Pepper funded
+    const confirmButtons = Array.from(document.querySelectorAll('button')).filter((btn) =>
+      btn.textContent?.includes('Confirm simulation'),
+    )
+    expect(confirmButtons).toHaveLength(2)
+    fireEvent.click(confirmButtons[0])
+    await screen.findByText(/Receipt SIM-0001-/i)
+
+    // Tab 2 attempts to confirm -> rejected cleanly without overwriting Tab 1's receipt
+    fireEvent.click(confirmButtons[1])
+
+    expect(
+      await screen.findByText(
+        /Your funding plan has changed because another tab updated the simulation\. Please review the latest allocation before confirming\./i,
+      ),
+    ).toBeInTheDocument()
+
+    // Refresh Tab 1 and verify Luna & Pepper receipt is still preserved
+    tab1.unmount()
+    tab2.unmount()
+    window.location.hash = '#/receipts'
+    render(<App />)
+    expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
+    expect(screen.getByText(/Luna — FVRCP booster/i)).toBeInTheDocument()
+    expect(screen.getByText(/Pepper — Deworming/i)).toBeInTheDocument()
+  })
+
+  it('renders Methodology section with v2 sponsor sensitivity metrics and project links', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    // Verify footer links
+    expect(screen.getByRole('link', { name: /View Kaggle Notebook/i })).toHaveAttribute(
+      'href',
+      'https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation',
+    )
+    expect(screen.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
+      'href',
+      'https://github.com/MunaafN/PawBridge-app',
+    )
+    expect(screen.getByRole('link', { name: /Competition Overview/i })).toHaveAttribute(
+      'href',
+      'https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview',
+    )
+
+    await user.click(screen.getByRole('button', { name: /Methodology/i }))
+    expect(screen.getByText(/Sponsor sensitivity & statistical evaluation/i)).toBeInTheDocument()
+    expect(screen.getByText('2.743')).toBeInTheDocument()
+    expect(screen.getByText('2.216')).toBeInTheDocument()
+    expect(screen.getByText('RM67.214')).toBeInTheDocument()
+    expect(screen.getByText('RM71.062')).toBeInTheDocument()
   })
 })

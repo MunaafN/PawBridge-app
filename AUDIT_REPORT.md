@@ -56,8 +56,8 @@
 ## 4. Current Data Science Integration
 
 - **Algorithm:** Exact 0/1 knapsack dynamic programming in `planner.mjs` (`plan(rows, budget)`), maximizing deadline points (`4` for `days <= 2`, `2` for `days <= 7`, `1` otherwise) and breaking ties by lower total spend, then stable input order.
-- **Python Parity & Evaluation:** `model.py` and `evaluate.py` (sourced from `PawBridge.ipynb`) generate `fixtures.json` (`30` exhaustive enumeration checks) and `results.txt` (`1,000` synthetic scenarios at max gaps `RM120` and `RM250`).
-- **Node Parity Suite:** `test.mjs` validates `planner.mjs` against `fixtures.json`, `earliest()` behavior, input bounds, and sponsor-match invariants (`donor <= gift`, `match <= pool`, `match <= donor`, `total === donor + match`, `unused >= 0`).
+- **Python Parity & Evaluation:** `model.py` and `evaluate.py` (and the canonical `PawBridge.ipynb` upgraded from `PawBridge-v2.ipynb`) generate `fixtures.json` (`30` exhaustive enumeration checks), `quote-fixtures.json` (`300` complete scenarios = `600` optimized + earliest quotes), and `results.txt` (`1,000` synthetic scenarios at max gaps `RM120` and `RM250`), plus RM0/RM10/RM50 sponsor sensitivity experiments.
+- **Node Parity Suites:** `test.mjs` validates `planner.mjs` against `fixtures.json` and sponsor-match invariants; `check-quotes.mjs` verifies all `600` complete quotes against `quote-fixtures.json`. `earliest()` now validates inputs directly via shared helpers without redundantly executing the DP optimizer.
 
 ---
 
@@ -75,9 +75,9 @@ Eligible `'open'` cases are mapped in stable order to `[remainingRM, daysLeft]` 
 
 ## 6. Storage Mechanism
 
-- **Browser `localStorage` (`pawbridge.sim.v2`)** via `web/src/lib/storage.ts`.
-- Persists `cases`, `giftInput`, `startingPool`, `poolInput`, `hasConfirmedOnce`, `receipts`, `selectedStrategy`, and `requiredCaseId`.
-- On load, `loadPersistedState()` validates every field and case bound; empty or corrupt JSON triggers a clean reset to `SEED_CASES` with a dismissible recovery banner.
+- **Browser `localStorage` (`pawbridge.sim.v2`)** with monotonic `revision` tracking via `web/src/lib/storage.ts`, cross-tab `storage` event + `BroadcastChannel` (`pawbridge-sim-sync`) synchronization, unique receipt IDs (`SIM-XXXX-YYYY`), and `navigator.locks` (`commitWithLock`) serialization where supported.
+- Enforces strict receipt-item and balance-history invariants (`donorShare + sponsorMatch === totalFunded`, `donorShare + unusedGift === giftCeiling`, `poolBefore - sponsorMatch === poolAfter`, `sum(items) === totalFunded`, unique receipt/invoice IDs).
+- On load or cross-tab sync, corrupt/inconsistent JSON triggers a safe reset to `SEED_CASES` with a visible recovery banner.
 
 ---
 
@@ -87,8 +87,9 @@ All commands were executed after the final code edit and exited with code `0`:
 
 | Command | Scope | Outcome |
 |---|---|---|
-| `node test.mjs` | `fixtures.json` parity, `earliest()`, bounds, sponsor-match invariants | Passed (`Parity, validation and sponsor checks passed`) |
-| `npm test --prefix web` | Vitest + Testing Library (`web/src/App.test.tsx`, 8 tests) | Passed (`8 passed`, covering default comparison, zero pool, odd totals, invalid/negative inputs, no-fit, confirmation + pool lock + reset, shelter pending/duplicate/approval, reload persistence, corrupt storage recovery, and empty eligible dataset) |
+| `node test.mjs` | `fixtures.json` parity, bounds, sponsor-match invariants | Passed (`Parity, validation and sponsor checks passed`) |
+| `node check-quotes.mjs` | `quote-fixtures.json` (300 scenarios, 600 complete quotes) | Passed (`600 complete quotes match Python`) |
+| `npm test --prefix web` | Vitest + Testing Library (`web/src/App.test.tsx`, 13 tests) | Passed (`13 passed`, including two-tab sequential confirmation conflict rejection, malformed/null receipt rejection, cross-tab sync, reload persistence, shelter workflow, methodology metrics, and direct project links) |
 | `npm run lint --prefix web` | `oxlint` across 26 files | Passed (`0 warnings, 0 errors`) |
 | `npm run build --prefix web` | `tsc -b && vite build` | Passed (`web/dist` generated) |
 

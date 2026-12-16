@@ -20,20 +20,23 @@ Prerequisites: **Node.js 22+** (tested on Node `v26.15.0` and npm `11.21.3`). No
 # 1. Run core optimizer parity, validation, and sponsor-match tests
 node test.mjs
 
-# 2. Install frontend dependencies (from repository root)
+# 2. Run 600-quote parity suite against Python notebook fixtures
+node check-quotes.mjs
+
+# 3. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
-# 3. Start local development server
+# 4. Start local development server
 npm run dev --prefix web
 
-# 4. Run automated frontend interaction tests
+# 5. Run automated frontend interaction tests
 npm test --prefix web
 
-# 5. Run linter and production build
+# 6. Run linter and production build
 npm run lint --prefix web
 npm run build --prefix web
 
-# 6. Preview production build locally
+# 7. Preview production build locally
 npm run preview --prefix web -- --port 4173 --strictPort
 ```
 
@@ -63,6 +66,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 ## Verified Command Outcomes
 
 - `node test.mjs` → `Parity, validation and sponsor checks passed` (exit code `0`)
-- `npm test --prefix web` → `1` test file, `6` tests passed (`App.test.tsx`, exit code `0`)
+- `node check-quotes.mjs` → `600 complete quotes match Python` (exit code `0`)
+- `npm test --prefix web` → `1` test file, `12` tests passed (`App.test.tsx`, exit code `0`)
 - `npm run lint --prefix web` → `oxlint` passed with `0` warnings and `0` errors
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)

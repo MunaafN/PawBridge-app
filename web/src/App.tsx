@@ -16,10 +16,16 @@ import {
 import type { AnimalCase, CaseStatus } from '@/data/seedCases'
 import { computeBothPlans, type ComputedPlan, type StrategyKey } from '@/lib/planner'
 import {
+  broadcastStateSync,
   clearPersistedState,
+  commitWithLock,
   createDefaultState,
+  generateReceiptId,
   loadPersistedState,
   savePersistedState,
+  STORAGE_KEY,
+  SYNC_CHANNEL_NAME,
+  type PersistedState,
 } from '@/lib/storage'
 import { PawBridgeLogo } from '@/components/AnimalIllustration'
 import { CaseCard } from '@/components/CaseCard'
@@ -46,6 +52,7 @@ type RouteTab = 'planner' | 'shelter' | 'sponsor' | 'receipts' | 'how-it-works'
 
 interface ReviewSnapshot {
   snapshotId: string
+  revision: number
   gift: number
   pool: number
   strategy: StrategyKey
@@ -87,8 +94,10 @@ export function App() {
   const [corruptRecovered, setCorruptRecovered] = useState(
     initialLoad.corruptRecovered,
   )
+  const [storageWarning, setStorageWarning] = useState<string | null>(null)
 
   const [route, setRoute] = useState<RouteTab>(() => parseHashRoute())
+  const [revision, setRevision] = useState<number>(initialLoad.state.revision)
   const [cases, setCases] = useState<AnimalCase[]>(initialLoad.state.cases)
   const [giftInput, setGiftInput] = useState(initialLoad.state.giftInput)
   const [startingPool, setStartingPool] = useState(initialLoad.state.startingPool)
@@ -109,7 +118,22 @@ export function App() {
   const [invoiceCase, setInvoiceCase] = useState<AnimalCase | null>(null)
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null)
   const [reviewError, setReviewError] = useState<string | null>(null)
+  const [isCommitting, setIsCommitting] = useState(false)
   const committedSnapshotIds = useRef<Set<string>>(new Set())
+  const skipNextSave = useRef(false)
+
+  const applyPersistedState = (next: PersistedState) => {
+    skipNextSave.current = true
+    setRevision(next.revision)
+    setCases(next.cases)
+    setGiftInput(next.giftInput)
+    setStartingPool(next.startingPool)
+    setPoolInput(next.poolInput)
+    setHasConfirmedOnce(next.hasConfirmedOnce)
+    setReceipts(next.receipts)
+    setSelectedStrategy(next.selectedStrategy)
+    setRequiredCaseId(next.requiredCaseId)
+  }
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHashRoute())
@@ -117,10 +141,64 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  // Persist valid state to localStorage
+  const STALE_PREVIEW_MESSAGE =
+    'Your funding plan has changed because another tab updated the simulation. Please review the latest allocation before confirming.'
+
+  // Cross-tab synchronization via storage events and BroadcastChannel
   useEffect(() => {
+    const syncFromStorage = () => {
+      const loaded = loadPersistedState()
+      if (loaded.corruptRecovered) {
+        setCorruptRecovered(true)
+      }
+      applyPersistedState(loaded.state)
+      setReviewSnapshot((prev) => {
+        if (!prev) return null
+        setReviewError(STALE_PREVIEW_MESSAGE)
+        return prev
+      })
+    }
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return
+      syncFromStorage()
+    }
+    window.addEventListener('storage', onStorage)
+
+    let channel: BroadcastChannel | null = null
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(SYNC_CHANNEL_NAME)
+        channel.onmessage = () => {
+          syncFromStorage()
+        }
+      }
+    } catch {
+      channel = null
+    }
+
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      if (channel) {
+        channel.close()
+      }
+    }
+  }, [])
+
+  // Persist valid state to localStorage without overwriting newer revisions from another tab
+  useEffect(() => {
+    if (skipNextSave.current) {
+      skipNextSave.current = false
+      return
+    }
+    const stored = loadPersistedState()
+    if (!stored.corruptRecovered && stored.state.revision > revision) {
+      return
+    }
+
     savePersistedState({
       version: 2,
+      revision,
       cases,
       giftInput,
       startingPool,
@@ -131,6 +209,7 @@ export function App() {
       requiredCaseId,
     })
   }, [
+    revision,
     cases,
     giftInput,
     startingPool,
@@ -213,6 +292,7 @@ export function App() {
     setReviewError(null)
     setReviewSnapshot({
       snapshotId: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      revision,
       gift: giftValidation.value as number,
       pool: poolValidation.value as number,
       strategy: activePlan.strategy,
@@ -221,105 +301,147 @@ export function App() {
     })
   }
 
-  const handleConfirmSimulation = () => {
-    if (!reviewSnapshot) return
+  const handleConfirmSimulation = async () => {
+    if (!reviewSnapshot || isCommitting) return
 
     // Guard against double-commits for the same review snapshot
     if (committedSnapshotIds.current.has(reviewSnapshot.snapshotId)) {
       return
     }
 
-    // Recompute from current state to reject stale previews
-    if (!inputsValid) {
-      setReviewError(
-        'Input values are no longer valid. Close this review and fix your gift or pool inputs.',
-      )
-      return
+    setIsCommitting(true)
+    try {
+      await commitWithLock(() => {
+        if (!inputsValid) {
+          setReviewError(
+            'Input values are no longer valid. Close this review and fix your gift or pool inputs.',
+          )
+          return
+        }
+
+        // Compare against latest persisted revision across tabs before committing
+        const latestStored = loadPersistedState()
+        if (latestStored.corruptRecovered) {
+          setCorruptRecovered(true)
+          applyPersistedState(latestStored.state)
+          setReviewError(
+            'Stored state was corrupted and reset. Close this dialog and review the refreshed plan.',
+          )
+          return
+        }
+
+        if (latestStored.state.revision !== reviewSnapshot.revision) {
+          applyPersistedState(latestStored.state)
+          setReviewError(STALE_PREVIEW_MESSAGE)
+          return
+        }
+
+        const currentGift = giftValidation.value as number
+        const currentPool = poolValidation.value as number
+        const currentEligibleIds = eligibleCases.map((c) => c.id)
+
+        const inputsChanged =
+          currentGift !== reviewSnapshot.gift ||
+          currentPool !== reviewSnapshot.pool ||
+          currentEligibleIds.length !== reviewSnapshot.eligibleCaseIds.length ||
+          currentEligibleIds.some((id, i) => id !== reviewSnapshot.eligibleCaseIds[i])
+
+        if (inputsChanged || eligibleCases.length === 0) {
+          setReviewError(
+            'This preview is stale because eligible cases or balances changed. Please close and review the updated plan.',
+          )
+          return
+        }
+
+        const recomputed = computeBothPlans(eligibleCases, currentGift, currentPool)[
+          reviewSnapshot.strategy
+        ]
+        const recomputedCaseIds = recomputed.cases.map((c) => c.id)
+        const previewCaseIds = reviewSnapshot.plan.cases.map((c) => c.id)
+
+        const planMismatch =
+          recomputed.quote.total !== reviewSnapshot.plan.quote.total ||
+          recomputed.quote.match !== reviewSnapshot.plan.quote.match ||
+          recomputedCaseIds.length !== previewCaseIds.length ||
+          recomputedCaseIds.some((id, i) => id !== previewCaseIds[i])
+
+        if (planMismatch || recomputed.cases.length === 0) {
+          setReviewError(
+            'Recomputed allocation differs from the preview. Please close and review the latest quote.',
+          )
+          return
+        }
+
+        // Commit atomically in localStorage and React state
+        committedSnapshotIds.current.add(reviewSnapshot.snapshotId)
+        const poolBefore = currentPool
+        const poolAfter = Math.max(0, poolBefore - recomputed.quote.match)
+        const fundedIds = new Set(recomputedCaseIds)
+
+        const newReceipt: SimulationReceipt = {
+          receiptId: generateReceiptId(receipts.length + 1),
+          createdAt: new Date().toLocaleString('en-MY', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          }),
+          strategy: recomputed.strategy,
+          strategyLabel: recomputed.label,
+          giftCeiling: currentGift,
+          poolBefore,
+          poolAfter,
+          totalFunded: recomputed.quote.total,
+          donorShare: recomputed.quote.donor,
+          sponsorMatch: recomputed.quote.match,
+          unusedGift: recomputed.quote.unused,
+          items: recomputed.cases,
+        }
+
+        const nextStartingPool = hasConfirmedOnce ? startingPool : poolBefore
+        const nextCases = cases.map((c) =>
+          fundedIds.has(c.id) ? { ...c, status: 'funded' as const } : c,
+        )
+        const nextReceipts = [newReceipt, ...receipts]
+        const nextRequiredCaseId =
+          requiredCaseId && fundedIds.has(requiredCaseId) ? null : requiredCaseId
+        const nextRevision = revision + 1
+
+        const nextState: PersistedState = {
+          version: 2,
+          revision: nextRevision,
+          cases: nextCases,
+          giftInput,
+          startingPool: nextStartingPool,
+          poolInput: String(poolAfter),
+          hasConfirmedOnce: true,
+          receipts: nextReceipts,
+          selectedStrategy,
+          requiredCaseId: nextRequiredCaseId,
+        }
+
+        const writeResult = savePersistedState(nextState)
+        if (!writeResult.ok && writeResult.error) {
+          setStorageWarning(writeResult.error)
+        } else {
+          broadcastStateSync(nextRevision)
+        }
+
+        applyPersistedState(nextState)
+        setReviewSnapshot(null)
+        setReviewError(null)
+        navigate('receipts')
+      })
+    } finally {
+      setIsCommitting(false)
     }
-
-    const currentGift = giftValidation.value as number
-    const currentPool = poolValidation.value as number
-    const currentEligibleIds = eligibleCases.map((c) => c.id)
-
-    const inputsChanged =
-      currentGift !== reviewSnapshot.gift ||
-      currentPool !== reviewSnapshot.pool ||
-      currentEligibleIds.length !== reviewSnapshot.eligibleCaseIds.length ||
-      currentEligibleIds.some((id, i) => id !== reviewSnapshot.eligibleCaseIds[i])
-
-    if (inputsChanged || eligibleCases.length === 0) {
-      setReviewError(
-        'This preview is stale because eligible cases or balances changed. Please close and review the updated plan.',
-      )
-      return
-    }
-
-    const recomputed = computeBothPlans(eligibleCases, currentGift, currentPool)[
-      reviewSnapshot.strategy
-    ]
-    const recomputedCaseIds = recomputed.cases.map((c) => c.id)
-    const previewCaseIds = reviewSnapshot.plan.cases.map((c) => c.id)
-
-    const planMismatch =
-      recomputed.quote.total !== reviewSnapshot.plan.quote.total ||
-      recomputed.quote.match !== reviewSnapshot.plan.quote.match ||
-      recomputedCaseIds.length !== previewCaseIds.length ||
-      recomputedCaseIds.some((id, i) => id !== previewCaseIds[i])
-
-    if (planMismatch || recomputed.cases.length === 0) {
-      setReviewError(
-        'Recomputed allocation differs from the preview. Please close and review the latest quote.',
-      )
-      return
-    }
-
-    // Commit atomically in local state
-    committedSnapshotIds.current.add(reviewSnapshot.snapshotId)
-    const poolBefore = currentPool
-    const poolAfter = Math.max(0, poolBefore - recomputed.quote.match)
-    const fundedIds = new Set(recomputedCaseIds)
-
-    const newReceipt: SimulationReceipt = {
-      receiptId: `SIM-${String(receipts.length + 1).padStart(4, '0')}`,
-      createdAt: new Date().toLocaleString('en-MY', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
-      strategy: recomputed.strategy,
-      strategyLabel: recomputed.label,
-      giftCeiling: currentGift,
-      poolBefore,
-      poolAfter,
-      totalFunded: recomputed.quote.total,
-      donorShare: recomputed.quote.donor,
-      sponsorMatch: recomputed.quote.match,
-      unusedGift: recomputed.quote.unused,
-      items: recomputed.cases,
-    }
-
-    if (!hasConfirmedOnce) {
-      setStartingPool(poolBefore)
-      setHasConfirmedOnce(true)
-    }
-
-    setCases((prev) =>
-      prev.map((c) => (fundedIds.has(c.id) ? { ...c, status: 'funded' } : c)),
-    )
-    setPoolInput(String(poolAfter))
-    if (requiredCaseId && fundedIds.has(requiredCaseId)) {
-      setRequiredCaseId(null)
-    }
-    setReceipts((prev) => [newReceipt, ...prev])
-    setReviewSnapshot(null)
-    setReviewError(null)
-    navigate('receipts')
   }
 
   const handleAddCase = (newCase: AnimalCase) => {
+    setRevision((r) => r + 1)
     setCases((prev) => [...prev, newCase])
   }
 
   const handleUpdateCaseStatus = (caseId: string, nextStatus: CaseStatus) => {
+    setRevision((r) => r + 1)
     setCases((prev) =>
       prev.map((c) => (c.id === caseId ? { ...c, status: nextStatus } : c)),
     )
@@ -330,18 +452,18 @@ export function App() {
 
   const handleResetDemo = () => {
     clearPersistedState()
-    const fresh = createDefaultState()
-    setCases(fresh.cases)
-    setGiftInput(fresh.giftInput)
-    setStartingPool(fresh.startingPool)
-    setPoolInput(fresh.poolInput)
-    setHasConfirmedOnce(fresh.hasConfirmedOnce)
-    setReceipts(fresh.receipts)
-    setSelectedStrategy(fresh.selectedStrategy)
-    setRequiredCaseId(fresh.requiredCaseId)
+    const nextRevision = revision + 1
+    const fresh: PersistedState = {
+      ...createDefaultState(),
+      revision: nextRevision,
+    }
+    savePersistedState(fresh)
+    broadcastStateSync(nextRevision)
+    applyPersistedState(fresh)
     setReviewSnapshot(null)
     setReviewError(null)
     setCorruptRecovered(false)
+    setStorageWarning(null)
     navigate('planner')
   }
 
@@ -362,7 +484,7 @@ export function App() {
           <span>Simulation • no money moves</span>
           <span className="mx-2 text-[#FDE68A]/70">•</span>
           <span className="text-[#E8F0EB]">
-            All state is local to your browser — fictional cases only, no shared balances or real payments
+            Simulation — No real money is transferred. Local browser state only; fictional cases and balances.
           </span>
         </div>
 
@@ -484,7 +606,7 @@ export function App() {
         <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           <div className="sr-only" aria-live="polite">
             {activePlan && inputsValid
-              ? `Active plan ${activePlan.label}: ${activePlan.cases.length} bills, total RM${activePlan.quote.total}, donor RM${activePlan.quote.donor}, sponsor match RM${activePlan.quote.match}, unused gift RM${activePlan.quote.unused}.`
+              ? `Active plan ${activePlan.label}: ${activePlan.cases.length} ${activePlan.cases.length === 1 ? 'bill' : 'bills'}, total RM${activePlan.quote.total}, donor RM${activePlan.quote.donor}, sponsor match RM${activePlan.quote.match}, unused gift RM${activePlan.quote.unused}.`
               : ''}
           </div>
           {corruptRecovered && (
@@ -495,13 +617,32 @@ export function App() {
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
                 <span>
-                  Corrupt or outdated local browser storage was detected and safely reset to default demo cases.
+                  Corrupt or inconsistent local browser storage was detected and safely reset to default demo cases.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setCorruptRecovered(false)}
                 className="font-semibold text-[#92400E] underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {storageWarning && (
+            <div
+              role="status"
+              className="no-print mb-6 flex items-center justify-between gap-3 rounded-lg border border-[#CFC5B4] bg-[#F3EDE2] px-4 py-3 text-xs text-[#1A2420]"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309]" />
+                <span>{storageWarning}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStorageWarning(null)}
+                className="font-semibold text-[#1B4332] underline cursor-pointer"
               >
                 Dismiss
               </button>
@@ -882,13 +1023,41 @@ export function App() {
 
         {/* Footer */}
         <footer className="no-print border-t border-[#E4DDD0] bg-[#F3EDE2]/60 px-4 py-5 text-xs text-[#4B5952] sm:px-6">
-          <div className="mx-auto flex max-w-5xl flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <p className="font-medium text-[#1A2420]">
-              PawBridge • Simulation • no money moves
-            </p>
-            <p>
-              Local browser state only. All animals, shelters, invoices, balances, and receipts are fictional.
-            </p>
+          <div className="mx-auto flex max-w-5xl flex-col gap-3">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <p className="font-medium text-[#1A2420]">
+                PawBridge • Simulation • No real money is transferred
+              </p>
+              <p>
+                Local browser state only. All animals, shelters, invoices, balances, and receipts are fictional.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E4DDD0] pt-3">
+              <a
+                href="https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
+              >
+                View Kaggle Notebook
+              </a>
+              <a
+                href="https://github.com/MunaafN/PawBridge-app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
+              >
+                View Source Code
+              </a>
+              <a
+                href="https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
+              >
+                Competition Overview
+              </a>
+            </div>
           </div>
         </footer>
 
@@ -920,7 +1089,7 @@ export function App() {
                 Review &amp; confirm simulated allocation
               </DialogTitle>
               <DialogDescription>
-                No card details are requested and no real money is transferred. Confirming recomputes from current local state, deducts only the sponsor match, closes selected bills, and saves a receipt in localStorage.
+                No card details are requested and no real money is transferred. Confirming checks for cross-tab updates, recomputes from current local state, deducts only the sponsor match, closes selected bills, and saves a receipt in localStorage.
               </DialogDescription>
             </DialogHeader>
 
@@ -992,11 +1161,11 @@ export function App() {
               </Button>
               <Button
                 type="button"
-                disabled={Boolean(reviewError)}
+                disabled={Boolean(reviewError) || isCommitting}
                 onClick={handleConfirmSimulation}
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Confirm simulation
+                {isCommitting ? 'Confirming...' : 'Confirm simulation'}
               </Button>
             </div>
           </DialogContent>
