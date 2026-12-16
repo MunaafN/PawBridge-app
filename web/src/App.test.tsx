@@ -1,6 +1,6 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { SEED_CASES } from '@/data/seedCases'
 import {
@@ -581,5 +581,25 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
     expect(screen.getByText('RM17')).toBeInTheDocument()
     expect(screen.getByText('RM3')).toBeInTheDocument()
+  })
+
+  it('scrolls to and focuses #funding-costs on direct #/how-it-works#funding-costs load', async () => {
+    const scrollIntoViewMock = vi.fn()
+    const origScrollIntoView = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewMock
+
+    try {
+      window.location.hash = '#/how-it-works#funding-costs'
+      render(<App />)
+
+      const section = document.getElementById('funding-costs')
+      expect(section).toBeTruthy()
+      await waitFor(() => {
+        expect(scrollIntoViewMock).toHaveBeenCalled()
+        expect(document.activeElement).toBe(section)
+      })
+    } finally {
+      HTMLElement.prototype.scrollIntoView = origScrollIntoView
+    }
   })
 })

@@ -86,19 +86,24 @@ interface ReviewSnapshot {
   plan: ComputedPlan
 }
 
-function parseHashRoute(): { route: RouteTab; challengeId: string | null } {
+function parseHashRoute(): {
+  route: RouteTab
+  challengeId: string | null
+  sectionId: string | null
+} {
   const rawHash = window.location.hash.replace(/^#\/?/, '')
-  const hash = rawHash.split('#')[0]
-  if (hash === 'challenge') return { route: 'challenge', challengeId: null }
+  const [hash, sectionPart] = rawHash.split('#')
+  const sectionId = sectionPart || null
+  if (hash === 'challenge') return { route: 'challenge', challengeId: null, sectionId }
   if (hash.startsWith('challenge/')) {
     const id = hash.slice('challenge/'.length).split('/')[0] || null
-    return { route: 'challenge', challengeId: id }
+    return { route: 'challenge', challengeId: id, sectionId }
   }
-  if (hash === 'shelter') return { route: 'shelter', challengeId: null }
-  if (hash === 'sponsor') return { route: 'sponsor', challengeId: null }
-  if (hash === 'receipts') return { route: 'receipts', challengeId: null }
-  if (hash === 'how-it-works') return { route: 'how-it-works', challengeId: null }
-  return { route: 'planner', challengeId: null }
+  if (hash === 'shelter') return { route: 'shelter', challengeId: null, sectionId }
+  if (hash === 'sponsor') return { route: 'sponsor', challengeId: null, sectionId }
+  if (hash === 'receipts') return { route: 'receipts', challengeId: null, sectionId }
+  if (hash === 'how-it-works') return { route: 'how-it-works', challengeId: null, sectionId }
+  return { route: 'planner', challengeId: null, sectionId }
 }
 
 function validateWholeRM(
@@ -138,6 +143,7 @@ export function App() {
   const initialRoute = useMemo(() => parseHashRoute(), [])
   const [route, setRoute] = useState<RouteTab>(initialRoute.route)
   const [challengeId, setChallengeId] = useState<string | null>(initialRoute.challengeId)
+  const [targetSection, setTargetSection] = useState<string | null>(initialRoute.sectionId)
   const [revision, setRevision] = useState<number>(initialLoad.state.revision)
   const [cases, setCases] = useState<AnimalCase[]>(initialLoad.state.cases)
   const [giftInput, setGiftInput] = useState(initialLoad.state.giftInput)
@@ -188,10 +194,26 @@ export function App() {
       const next = parseHashRoute()
       setRoute(next.route)
       setChallengeId(next.challengeId)
+      setTargetSection(next.sectionId)
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
+
+  // Scroll to and focus target section (e.g. #/how-it-works#funding-costs) after React renders
+  useEffect(() => {
+    if (route !== 'how-it-works' || !targetSection) return
+    const rafId = requestAnimationFrame(() => {
+      const el = document.getElementById(targetSection)
+      if (el) {
+        if (typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'auto', block: 'start' })
+        }
+        el.focus()
+      }
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [route, targetSection])
 
   const STALE_PREVIEW_MESSAGE =
     'Your funding plan has changed because another tab updated the simulation. Please review the latest allocation before confirming.'
@@ -295,16 +317,22 @@ export function App() {
     requiredCaseId,
   ])
 
-  const navigate = (target: RouteTab, nextChallengeId: string | null = null) => {
+  const navigate = (
+    target: RouteTab,
+    nextChallengeId: string | null = null,
+    nextSectionId: string | null = null,
+  ) => {
     if (target === 'challenge') {
       window.location.hash = nextChallengeId ? `#/challenge/${nextChallengeId}` : '#/challenge'
       setRoute('challenge')
       setChallengeId(nextChallengeId)
+      setTargetSection(null)
       return
     }
-    window.location.hash = `#/${target}`
+    window.location.hash = nextSectionId ? `#/${target}#${nextSectionId}` : `#/${target}`
     setRoute(target)
     setChallengeId(null)
+    setTargetSection(nextSectionId)
   }
 
   const giftValidation = validateWholeRM(giftInput, 1, 1000, 'Gift ceiling')
@@ -699,16 +727,7 @@ export function App() {
   }
 
   const handleExploreMonthlyCosts = () => {
-    navigate('how-it-works')
-    requestAnimationFrame(() => {
-      const el = document.getElementById('funding-costs')
-      if (el) {
-        if (typeof el.scrollIntoView === 'function') {
-          el.scrollIntoView({ behavior: 'auto', block: 'start' })
-        }
-        el.focus()
-      }
-    })
+    navigate('how-it-works', null, 'funding-costs')
   }
 
   const poolRemainingNum =

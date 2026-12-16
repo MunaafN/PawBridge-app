@@ -101,7 +101,7 @@ All commands were executed after the final code edit and exited with code `0`:
 
 ## 8. Remaining Limitations
 
-- **Simulation Only:** All state is local to the browser; there are no shared balances, server-side atomic reservations, authentication, or real payment processing.
+- **Simulation Only:** Planner balances, shelter simulation, and personal receipts are stored locally in browser `localStorage`; shared Community Challenges use temporary server-side storage via Vercel API and Upstash Redis with independent challenge balances. Neither mode performs authentication, genuine shelter verification, or real payment processing.
 - **Synthetic Evaluation:** Benchmark results in `results.txt` are synthetic and do not measure real donor behavior or animal outcomes.
 - **Browser MCP Unavailable:** Live Chrome DevTools MCP interaction could not run in this environment; UI/DOM flows were verified via Vitest + `jsdom` and HTTP `200` preview checks.
 
