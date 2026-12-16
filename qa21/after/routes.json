@@ -1,0 +1,47 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "dpr": 2,
+    "home": [
+      "/assets/index-C25Z6_7W.js",
+      "/assets/index-DsHb54Ds.css",
+      "/assets/care-retina-CKwk1goB.webp"
+    ],
+    "checked": [
+      "Chart and secondary routes absent from initial requests",
+      "Single matching portrait asset for device density",
+      "Chart renders on approach",
+      "Sponsor dashboard loads with chart",
+      "Monthly costs opens with focus and expected balance",
+      "Direct reload restores focus",
+      "Urgent experiment deep link",
+      "Return to planner without page or HTTP errors"
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 960,
+    "dpr": 1,
+    "home": [
+      "/assets/index-C25Z6_7W.js",
+      "/assets/index-DsHb54Ds.css",
+      "/assets/care-small-Fz2ZoGK3.webp"
+    ],
+    "checked": [
+      "Chart and secondary routes absent from initial requests",
+      "Single matching portrait asset for device density",
+      "Chart renders on approach",
+      "Sponsor dashboard loads with chart",
+      "Monthly costs opens with focus and expected balance",
+      "Direct reload restores focus",
+      "Urgent experiment deep link",
+      "Return to planner without page or HTTP errors"
+    ]
+  },
+  {
+    "checked": [
+      "Blocked Sponsor module shows a recovery option and leaves Planner available"
+    ]
+  }
+]

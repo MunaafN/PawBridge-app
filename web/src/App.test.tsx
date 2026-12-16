@@ -102,7 +102,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
 
     // Check Sponsor Dashboard shows Starting RM20, Used RM17, Remaining RM3, Locked
     await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
-    expect(screen.getByText(/Pool locked until reset/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Pool locked until reset/i, {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByText('RM17')).toBeInTheDocument()
     expect(screen.getByText('RM3')).toBeInTheDocument()
 
@@ -385,7 +385,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     )
 
     await user.click(screen.getByRole('button', { name: /Methodology/i }))
-    expect(screen.getByText(/Sponsor sensitivity & statistical evaluation/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Sponsor sensitivity & statistical evaluation/i, {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByText('2.743')).toBeInTheDocument()
     expect(screen.getByText('2.216')).toBeInTheDocument()
     expect(screen.getByText('RM67.214')).toBeInTheDocument()
@@ -557,10 +557,10 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
 
     // Navigate to Sponsor Dashboard and click Explore monthly costs
     await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
-    await user.click(screen.getByRole('button', { name: /Explore monthly costs/i }))
+    await user.click(await screen.findByRole('button', { name: /Explore monthly costs/i }, { timeout: 4000 }))
 
     // Lands on Methodology with CostExplorer visible inside #funding-costs
-    expect(screen.getByRole('heading', { name: /What could 1,000 visitors fund\?/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /What could 1,000 visitors fund\?/i }, { timeout: 4000 })).toBeInTheDocument()
     const section = document.getElementById('funding-costs')
     expect(section).toBeTruthy()
     expect(section).toHaveTextContent('RM438.00')
@@ -592,6 +592,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       window.location.hash = '#/how-it-works#funding-costs'
       render(<App />)
 
+      await waitFor(() => expect(document.getElementById('funding-costs')).toBeTruthy(), { timeout: 4000 })
       const section = document.getElementById('funding-costs')
       expect(section).toBeTruthy()
       await waitFor(() => {
@@ -650,7 +651,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
 
     // Methodology displays TRUST.md table and Step 18 Robustness Dashboard
     await user.click(screen.getByRole('button', { name: /Methodology/i }))
-    expect(screen.getByText(/Invoice Screening and Trust/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Invoice Screening and Trust/i, {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByText('80.8%')).toBeInTheDocument()
     expect(screen.getByText('76.8%')).toBeInTheDocument()
     expect(screen.getByText(/Model Robustness, Historical Calibration/i)).toBeInTheDocument()
@@ -670,6 +671,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       await user.click(screen.getByRole('button', { name: /Find a bill to support/i }))
       await user.click(screen.getByRole('button', { name: /Which bills are easy to miss\?/i }))
 
+      await waitFor(() => expect(document.getElementById('urgent-experiment')).toBeTruthy(), { timeout: 4000 })
       const section = document.getElementById('urgent-experiment')
       expect(section).toBeTruthy()
       await waitFor(() => {

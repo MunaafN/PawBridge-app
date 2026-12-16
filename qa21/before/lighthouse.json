@@ -1,0 +1,281 @@
+[
+  {
+    "version": "12.8.2",
+    "browser": "131.0.6778.0",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 81,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 2576.341,
+      "largest-contentful-paint": 4092.8410000000003,
+      "total-blocking-time": 149.00000000000023,
+      "cumulative-layout-shift": 0,
+      "speed-index": 2576.341,
+      "total-byte-weight": 589151
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "4.1 s"
+      ],
+      [
+        "speed-index",
+        "2.6 s"
+      ],
+      [
+        "total-blocking-time",
+        "150 ms"
+      ],
+      [
+        "max-potential-fid",
+        "330 ms"
+      ],
+      [
+        "interactive",
+        "4.2 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "4,090 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -140 ms"
+      ],
+      [
+        "label-content-name-mismatch",
+        null
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 0 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 161 KiB"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 575 KiB"
+      ],
+      [
+        "forced-reflow-insight",
+        null
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 233 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  },
+  {
+    "version": "12.8.2",
+    "browser": "131.0.6778.0",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 80,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 2591.218,
+      "largest-contentful-paint": 4110.718000000001,
+      "total-blocking-time": 198.50000000000023,
+      "cumulative-layout-shift": 0,
+      "speed-index": 2591.218,
+      "total-byte-weight": 589151
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "4.1 s"
+      ],
+      [
+        "speed-index",
+        "2.6 s"
+      ],
+      [
+        "total-blocking-time",
+        "200 ms"
+      ],
+      [
+        "max-potential-fid",
+        "340 ms"
+      ],
+      [
+        "interactive",
+        "4.2 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "4,110 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -130 ms"
+      ],
+      [
+        "label-content-name-mismatch",
+        null
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 0 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 161 KiB"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 575 KiB"
+      ],
+      [
+        "forced-reflow-insight",
+        null
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 233 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  },
+  {
+    "version": "12.8.2",
+    "browser": "131.0.6778.0",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 81,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 2576.542,
+      "largest-contentful-paint": 4092.0419999999995,
+      "total-blocking-time": 163.49999999999977,
+      "cumulative-layout-shift": 0,
+      "speed-index": 2576.542,
+      "total-byte-weight": 589151
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "4.1 s"
+      ],
+      [
+        "speed-index",
+        "2.6 s"
+      ],
+      [
+        "total-blocking-time",
+        "160 ms"
+      ],
+      [
+        "max-potential-fid",
+        "330 ms"
+      ],
+      [
+        "interactive",
+        "4.2 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "4,090 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -140 ms"
+      ],
+      [
+        "label-content-name-mismatch",
+        null
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 0 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 161 KiB"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 575 KiB"
+      ],
+      [
+        "forced-reflow-insight",
+        null
+      ],
+      [
+        "image-delivery-insight",
+        "Est savings of 233 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  }
+]

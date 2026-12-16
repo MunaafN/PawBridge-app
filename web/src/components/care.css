@@ -204,7 +204,8 @@ html {
 .care-photo > span {
   position: absolute;
   inset: 0;
-  background-image: url('/care-portraits.webp');
+  background-image: url('../assets/care-small.webp');
+  background-image: image-set(url('../assets/care-small.webp') 1x, url('../assets/care-retina.webp') 2x);
   background-size: 201% 201%;
   background-repeat: no-repeat;
 }
@@ -557,5 +558,13 @@ main:focus {
   }
   .care-chips button {
     flex: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pb-enter { animation: pb-enter 200ms ease-out; }
+  @keyframes pb-enter {
+    from { transform: translateY(6px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
   }
 }

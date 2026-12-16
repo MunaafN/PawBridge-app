@@ -1,0 +1,62 @@
+[
+  {
+    "command": "npm run build --prefix web",
+    "exit": 0,
+    "log": "> web@0.0.0 build\n> tsc -b && vite build\n\nvite v8.4.4 building client environment for production...\ntransforming...\n✓ 2934 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                                  0.44 kB │ gzip:   0.30 kB\ndist/assets/care-small-Fz2ZoGK3.webp            82.89 kB\ndist/assets/care-retina-CKwk1goB.webp          183.75 kB\ndist/assets/HowItWorksSection-TothrsM_.css       2.17 kB │ gzip:   0.81 kB\ndist/assets/index-DsHb54Ds.css                  40.46 kB │ gzip:   8.85 kB\ndist/assets/FundingBreakdownChart-B0YNNRH9.js    2.25 kB │ gzip:   1.06 kB\ndist/assets/SponsorDashboard-DiGGON0W.js         7.28 kB │ gzip:   2.39 kB\ndist/assets/Legend-BtxdXiW2.js                  15.62 kB │ gzip:   5.06 kB\ndist/assets/HowItWorksSection-C00yw8IR.js       59.78 kB │ gzip:  13.58 kB\ndist/assets/BarChart-BA8MGlBl.js               417.90 kB │ gzip: 118.91 kB\ndist/assets/index-C25Z6_7W.js                  456.63 kB │ gzip: 136.57 kB\n\n✓ built in 412ms"
+  },
+  {
+    "command": "npm run lint --prefix web",
+    "exit": 0,
+    "log": "> web@0.0.0 lint\n> oxlint\n\nsrc/review/screen.mjs:2:89: warning eslint(no-useless-escape): Unnecessary escape character '-' help: Replace `\\-` with `-`."
+  },
+  {
+    "command": "npm test --prefix web",
+    "exit": 0,
+    "log": "> web@0.0.0 test\n> vitest run\n\n\n RUN  v5.1.2 <project>/web\n\n\n Test Files  8 passed (8)\n      Tests  43 passed (43)\n   Start at  18:31:58\n   Duration  7.61s (environment 42%, tests 41%, import 7%, setup 5%, transform 5%)"
+  },
+  {
+    "command": "node check-quotes.mjs",
+    "exit": 0,
+    "log": "600 complete quotes match Python"
+  },
+  {
+    "command": "node test-accountability.mjs",
+    "exit": 0,
+    "log": "PASS mock challenge totals, replay, stale pledge, closure, public report privacy, creation and read limits\nPASS 1,512 valid report states and 12 inconsistent inputs"
+  },
+  {
+    "command": "node test-challenge.mjs",
+    "exit": 0,
+    "log": "PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit"
+  },
+  {
+    "command": "node test-economics.mjs",
+    "exit": 0,
+    "log": "PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs"
+  },
+  {
+    "command": "node test-fair.mjs",
+    "exit": 0,
+    "log": "PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs"
+  },
+  {
+    "command": "node test-recommend.mjs",
+    "exit": 0,
+    "log": "PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs"
+  },
+  {
+    "command": "node test-review.mjs",
+    "exit": 0,
+    "log": "PASS 2,000 Python/JS pairs in both directions, formatting, context, missing references and review ordering"
+  },
+  {
+    "command": "node test-robustness.mjs",
+    "exit": 0,
+    "log": "PASS 238 ranking cases including 45 changes, 500 planner comparisons and 4 summary checks\nPASS demo defaults, small budgets, empty results and pending exclusion"
+  },
+  {
+    "command": "node test.mjs",
+    "exit": 0,
+    "log": "Parity, validation and sponsor checks passed"
+  }
+]

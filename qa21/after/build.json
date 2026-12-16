@@ -1,0 +1,90 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "files": [
+    {
+      "file": "care-portraits.webp",
+      "bytes": 258278,
+      "gzip": 258376,
+      "sha256": "fabe4f954c51f73541db23b0c9cfbfe318114be15bc925ce8c98bf4e45efed7f"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 9522,
+      "gzip": 1490,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "file": "icons.svg",
+      "bytes": 5031,
+      "gzip": 2104,
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    },
+    {
+      "file": "index.html",
+      "bytes": 440,
+      "gzip": 305,
+      "sha256": "d963ac98719dc0e299109b535ef8f64175b04c152f2f9ae082d80baaa7ab1ecb"
+    },
+    {
+      "file": "BarChart-BA8MGlBl.js",
+      "bytes": 417900,
+      "gzip": 117759,
+      "sha256": "24f86a7262a5b815eee6c34c140ef89b509b6cb824785895829dfadc55697ef7"
+    },
+    {
+      "file": "FundingBreakdownChart-B0YNNRH9.js",
+      "bytes": 2259,
+      "gzip": 1059,
+      "sha256": "23e20de06807bd0c657796a501b4584bc9f32e7830cfa6011c40b3e8804b8647"
+    },
+    {
+      "file": "HowItWorksSection-C00yw8IR.js",
+      "bytes": 59785,
+      "gzip": 13585,
+      "sha256": "e88b217f43dfd7231b78cf2195d915674e218f711ebf2b8da0e563d3a43b0f88"
+    },
+    {
+      "file": "HowItWorksSection-TothrsM_.css",
+      "bytes": 2178,
+      "gzip": 813,
+      "sha256": "b31da8f4eb21ffc29d5ae98b7b9b2d78c9625120f4bbc5babce554f9ea73ddcb"
+    },
+    {
+      "file": "Legend-BtxdXiW2.js",
+      "bytes": 15629,
+      "gzip": 5056,
+      "sha256": "71862175beaee45c8d02eae2b9c6202f328bcd4b29a9599720e6e6d59b83d9df"
+    },
+    {
+      "file": "SponsorDashboard-DiGGON0W.js",
+      "bytes": 7284,
+      "gzip": 2390,
+      "sha256": "c94a12252514c1d127ccc4e79e049769f916155663f31dcd81ce02a2dd21811d"
+    },
+    {
+      "file": "care-retina-CKwk1goB.webp",
+      "bytes": 183750,
+      "gzip": 183828,
+      "sha256": "079f7b477581e09d563ee42ffb6f3cfd6396bbfa7e85a8f737f925e013ead969"
+    },
+    {
+      "file": "care-small-Fz2ZoGK3.webp",
+      "bytes": 82890,
+      "gzip": 82938,
+      "sha256": "1aaf5ef2bfbc2df356d0eb7615483ecc917c5dd27bc7896ae46a445a2e27bfda"
+    },
+    {
+      "file": "index-C25Z6_7W.js",
+      "bytes": 456631,
+      "gzip": 135355,
+      "sha256": "a3990c0ed37bab5a766606c250daf486597b9a363265b2487cbcdbb3930e8f26"
+    },
+    {
+      "file": "index-DsHb54Ds.css",
+      "bytes": 40465,
+      "gzip": 8780,
+      "sha256": "12d9a0078d1ffa2f0e9853be5e46d1b60310fe342e82a31a53b30d568364b988"
+    }
+  ]
+}

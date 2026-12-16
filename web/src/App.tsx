@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MotionConfig, motion } from 'framer-motion'
+import { FundingBreakdownChart, SponsorDashboard, HowItWorksSection } from '@/components/DeferredViews'
 import {
   AlertTriangle,
   ArrowRight,
@@ -44,8 +44,6 @@ import { PawPrint } from 'lucide-react'
 import { CareGallery } from '@/components/CareGallery'
 import { CaseCard } from '@/components/CaseCard'
 import { CommunityChallenges } from '@/components/CommunityChallenges'
-import { FundingBreakdownChart } from '@/components/FundingBreakdownChart'
-import { HowItWorksSection } from '@/components/HowItWorksSection'
 import { InvoiceDialog } from '@/components/InvoiceDialog'
 import { PlanComparison } from '@/components/PlanComparison'
 import { ReceiptView, type SimulationReceipt } from '@/components/ReceiptView'
@@ -56,7 +54,6 @@ import {
 } from '@/lib/invoiceReviewHelpers'
 import { ShelterDashboard } from '@/components/ShelterDashboard'
 import { screenInvoice } from '@/review/screen.mjs'
-import { SponsorDashboard } from '@/components/SponsorDashboard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -201,21 +198,6 @@ export function App() {
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
-
-  // Scroll to and focus target section (e.g. #/how-it-works#funding-costs) after React renders
-  useEffect(() => {
-    if (route !== 'how-it-works' || !targetSection) return
-    const rafId = requestAnimationFrame(() => {
-      const el = document.getElementById(targetSection)
-      if (el) {
-        if (typeof el.scrollIntoView === 'function') {
-          el.scrollIntoView({ behavior: 'auto', block: 'start' })
-        }
-        el.focus()
-      }
-    })
-    return () => cancelAnimationFrame(rafId)
-  }, [route, targetSection])
 
   const STALE_PREVIEW_MESSAGE =
     'Your funding plan has changed because another tab updated the simulation. Please review the latest allocation before confirming.'
@@ -790,7 +772,7 @@ export function App() {
     poolValidation.value !== null ? poolValidation.value : Math.max(0, startingPool)
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAF7F2] text-[#1A2420]">
         <a
           href="#main-content"
@@ -944,15 +926,10 @@ export function App() {
             />
           )}
 
-          {route === 'how-it-works' && <HowItWorksSection />}
+          {route === 'how-it-works' && <HowItWorksSection target={targetSection} />}
 
           {route === 'planner' && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-8"
-            >
+            <div className="pb-enter space-y-8">
               <CareGallery cases={openCases} gift={giftInput} ceiling={giftValidation.value}
                 pool={poolValidation.value} onGift={setGiftInput} review={pet => handleReviewRecommendedBill(pet, true)}
                 invoice={setInvoiceCase} challenges={()=>navigate('challenge')} />
@@ -1325,7 +1302,7 @@ export function App() {
                   </div>
                 </section>
               )}
-            </motion.div>
+            </div>
           )}
         </main>
 
@@ -1473,7 +1450,7 @@ export function App() {
           </DialogContent>
         </Dialog>
       </div>
-    </MotionConfig>
+    </>
   )
 }
 
