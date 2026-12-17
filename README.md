@@ -1,7 +1,16 @@
 # PawBridge — Intelligent Donation Planner (Simulation)
 
-> **Simulation • no money moves.**  
-> PawBridge is a local browser simulation built for the **Kaggle PetFinder.my AI Fur Good Research Hackathon**. All animals, shelters, invoices, sponsor balances, and receipts are 100% fictional. No real money is collected or transferred, and PetFinder.my is never scraped or queried.
+[Open the live planner](https://pawbridge-app-woad.vercel.app/) · [Run the public notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation) · [See technical checks](qa21/after/summary.md)
+
+**Simulation only.** No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional. Portraits are AI-generated. The app never queries or scrapes the live PetFinder.my site.
+
+## Try it in one minute
+
+1. In a fresh browser session, choose **compare plans for several pets**. RM is Malaysian ringgit. With a RM20 gift and RM20 sponsor balance, compare two completed bills against the single bill due tomorrow.
+2. Set sponsor balance to zero and keep the gift at RM20. The optimizer now covers only Luna. Try a gift of RM31 with RM9 sponsor capacity to recover two bills. A donor can choose the earliest plan if Milo matters most.
+3. Restore the original RM20 limits. Review Milo’s RM35 bill, split RM18 and RM17. Confirm the simulation, reload Receipts and return to Planner. The sponsor has RM3 left. Use Reset demo only on your own test state.
+
+[Monthly funding scenarios](https://pawbridge-app-woad.vercel.app/#/how-it-works#funding-costs) · [Recommendation trade-offs](https://pawbridge-app-woad.vercel.app/#/how-it-works#urgent-experiment) · [Community challenges](https://pawbridge-app-woad.vercel.app/#/challenge)
 
 ## Overview
 
@@ -11,11 +20,11 @@ When a shelter has multiple outstanding bills and a donor offers a capped gift a
 2. **Earliest Deadline (`earliest`)**: A greedy baseline that funds bills in ascending order of days remaining.
 3. **Fair Funding (`fairQuote`)**: An optional third policy in [`fair.mjs`](fair.mjs) that first covers as many bills due within 2 days as possible, then maximizes adjusted points (`4/2/1` deadline pts + `1` for `RM80+` + up to `3` eligible skips), breaking ties by higher spend.
 
-Scores refer **only to deadlines**, never medical priority or clinical severity. Spare gift capacity is never silently allocated.
+Deadline points reflect time remaining. Fair Funding adds explicit policy weights. Neither measures clinical severity. Spare gift capacity is never silently allocated.
 
 ## Setup & Local Commands
 
-Prerequisites: **Node.js 22+** (tested on Node `v26.15.0` and npm `11.21.3`). No API keys or external services are required.
+Use Node 24 and npm. The planner and practice mode run locally without external credentials. Shared rooms need a Vercel-compatible server runtime and temporary Redis storage. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-only environment variables in the hosting dashboard. Never put secrets in source control or a VITE_ variable. Plain Vite does not provide the shared-room API.
 
 ```bash
 # 1. Run core optimizer parity, validation, and sponsor-match tests
@@ -46,23 +55,23 @@ node test-robustness.mjs
 # 9. Install frontend dependencies (from repository root)
 npm ci --prefix web
 
-# 4. Start local development server
+# 10. Start the development server. Use a second terminal for the next commands.
 npm run dev --prefix web
 
-# 5. Run automated frontend interaction tests
+# 11. Run automated frontend interaction tests
 npm test --prefix web
 
-# 6. Run linter and production build
+# 12. Run linter and production build
 npm run lint --prefix web
 npm run build --prefix web
 
-# 7. Preview production build locally
+# 13. Preview production build locally
 npm run preview --prefix web -- --port 4173 --strictPort
 ```
 
 ## Demo Walkthrough
 
-1. **Donor Planner (`#/planner`)**: Opens with `"What can RM20 finish today?"`, gift ceiling `RM20` (`RM1–1,000`), demo sponsor balance `RM20` (`RM0–1,000`), and three seeded fictional cases (**Milo** `RM35` due in 1 day, **Luna** `RM20` due in 2 days, **Pepper** `RM20` due in 2 days).
+1. **Donor Planner** opens with the care gallery. Scroll down to set a gift of RM1–1,000 and sponsor capacity of RM0–1,000. Only approved open bills qualify. The gallery estimates one sponsor share at a time.
 2. **Compare Plans**: With defaults (`RM20` + `RM20`), **PawBridge Optimized** completes **Luna + Pepper** (`RM40` total: `RM20` donor, `RM20` sponsor match, `RM0` unused), whereas **Earliest Deadline** completes **Milo** (`RM35` total: `RM18` donor, `RM17` sponsor match, `RM2` unused).
 3. **Require Specific Bill**: Toggle **Require this bill** on any open case to filter the planner to that bill alone.
 4. **Two-Step Review & Confirmation**: Click **Review simulated gift**, verify the recomputed quote, and click **Confirm simulation** to deduct only the sponsor match from the pool, mark selected bills as funded, lock pool editing until reset, and save an itemized receipt in `localStorage`.
@@ -86,17 +95,13 @@ npm run preview --prefix web -- --port 4173 --strictPort
 - **Model Robustness & Independent Solver Verification**: See [`ROBUSTNESS.md`](ROBUSTNESS.md), the interactive **Which bills are easy to miss?** experiment (`#/how-it-works#urgent-experiment`), and the **Model Robustness, Historical Calibration & Exhaustive Solver Check** dashboard in Methodology. Historical calibration uses only the species ratio (`8,132` dogs and `6,861` cats across `14,993` profiles) from the Kaggle PetFinder Adoption Prediction training dataset; all bills, deadlines, budgets, and donor preferences remain synthetic, and `500` eight-bill allocation problems (`128,000` subset checks) matched the exact optimum and minimum spend (`0` mismatches).
 - **Canonical Kaggle Notebook**: [`PawBridge.ipynb`](PawBridge.ipynb) ([Public Kaggle Notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation)).
 
-## Verified Command Outcomes
+## Reproducing the evidence
 
-- `node test.mjs` → `Parity, validation and sponsor checks passed` (exit code `0`)
-- `node check-quotes.mjs` → `600 complete quotes match Python` (exit code `0`)
-- `node test-fair.mjs` → `PASS: 300 quotes, 300 history updates, demo, bounds, direct gifts and invalid inputs` (exit code `0`)
-- `node test-recommend.mjs` → `PASS: 500 ordered ID comparisons, affordability, history override, cold start, eligibility and invalid inputs` (exit code `0`)
-- `node test-challenge.mjs` → `PASS 5250 quotes, bill totals, limits, expiry and mock API race, replay, overfill, origin, rate limit` (exit code `0`)
-- `node test-economics.mjs` → `PASS 864 Python/JS scenarios, sponsor caps, break-even boundaries and invalid inputs` (exit code `0`)
-- `node test-review.mjs` → `PASS 2,000 Python/JS pairs in both directions, formatting, context, missing references and review ordering` (exit code `0`)
-- `node test-accountability.mjs` → `PASS mock challenge totals, replay, stale pledge, closure, public report privacy, creation and read limits` + `PASS 1,512 valid report states and 12 inconsistent inputs` (exit code `0`)
-- `node test-robustness.mjs` → `PASS 500 exhaustive allocation checks, 400 Python/JS urgent-slot comparisons and input checks` (exit code `0`)
-- `npm test --prefix web` → `7` test files, `40` tests passed (`recommend.test.ts` + `fair.test.ts` + `InvoiceReview.test.tsx` + `CostExplorer.test.tsx` + `urgentExperiment.test.tsx` + `challenge.test.tsx` + `App.test.tsx`, exit code `0`)
-- `npm run lint --prefix web` → `oxlint` passed with `0` errors (`1` pre-existing regex escape warning in supplied `web/src/review/screen.mjs`)
-- `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist` generated, exit code `0`)
+Run the 18 Python code cells in the public notebook in order. Keep a copy of the ten generated files in a separate directory and compare with this repository before changing anything. The reference species mix uses historical profile counts. Check the printed source message to distinguish direct CSV verification from the published-count fallback. Both paths are intended to produce the same numerical results.
+
+- [Technical checks](qa21/after/checks.json) cover 43 web tests in eight files, build, lint and nine Node suites. One lint warning remains in web/src/review/screen.mjs.
+- [Browser evidence](qa21/after/browser.json) covers eight cases at four widths. [Route checks](qa21/after/routes.json) cover deferred loading and recovery.
+- [Local performance comparison](qa21/after/summary.md) reports three mobile Lighthouse runs per build. It makes no claim about public visitor speeds or real donor behavior.
+- [Step 21 setup](STEP21.md) explains how to run the full checks. The verified app has no new runtime dependency for those checks.
+
+The notebook trains a recommendation model using simulated preferences. [Exported weights](ranking-weights.mjs) drive [the browser ranking](recommend.mjs). The planner separately selects complete bills. [Robustness results](ROBUSTNESS.md) explain why preference matching can hide an urgent bill.
