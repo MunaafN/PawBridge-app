@@ -59,33 +59,33 @@ export function RecommendationPanel({
   return (
     <section
       aria-labelledby="recommendation-panel-heading"
-      className="rounded-lg border border-[#E4DDD0] bg-white"
+      className="rounded-2xl border border-[#E4E8E3] bg-white"
     >
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls="recommendation-panel-body"
         onClick={onToggleOpen}
-        className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-[#FAF7F2] sm:px-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition-colors hover:bg-[#FCFAF5] sm:px-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174C3C]"
       >
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#E8F0EB] text-[#1B4332]">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E5F0E8] text-[#174C3C]">
             <Compass className="h-4 w-4" />
           </span>
           <div>
             <h2
               id="recommendation-panel-heading"
-              className="font-display text-base font-semibold text-[#1A2420] sm:text-lg"
+              className="font-display text-base font-semibold text-[#192E26]"
             >
-              Find a bill to support
+              Find a pet that fits your gift
             </h2>
-            <p className="text-xs text-[#4B5952]">
-              Optional individual bill discovery using your preferences (separate from bundle optimization).
+            <p className="text-xs text-[#52635C]">
+              Optional individual pet suggestions based on your preferences.
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1B4332]">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#174C3C]">
           <span>{isOpen ? 'Hide' : 'Explore'}</span>
           {isOpen ? (
             <ChevronUp className="h-4 w-4" />
@@ -296,13 +296,13 @@ export function RecommendationPanel({
                 </div>
               )}
 
-              <p className="text-[11px] text-[#6E7B74]">
-                Scores order suggestions only (trained on synthetic data); they are not probabilities. Preference history is opt-in, stored locally without names, medical text, or amounts, and never changes sponsor balances or skip counts while browsing.{' '}
+              <p className="text-xs leading-relaxed text-[#52635C]">
+                Suggestions are ordered to match your preferences (never clinical urgency). Opt-in history stays in your browser without names, medical notes, or amounts.{' '}
                 {onOpenUrgentExperiment && (
                   <button
                     type="button"
                     onClick={onOpenUrgentExperiment}
-                    className="font-medium text-[#1B4332] underline hover:text-[#143326] cursor-pointer"
+                    className="font-semibold text-[#174C3C] underline hover:text-[#10382D] cursor-pointer"
                   >
                     Which bills are easy to miss?
                   </button>

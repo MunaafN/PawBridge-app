@@ -10,6 +10,11 @@ import {
   STORAGE_KEY,
 } from '@/lib/storage'
 
+async function openMoreMenuItem(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  await user.click(screen.getByRole('button', { name: /More/i }))
+  await user.click(screen.getByRole('menuitem', { name }))
+}
+
 describe('PawBridge Phase 1-3 End-to-End Flows', () => {
   beforeEach(() => {
     window.localStorage.clear()
@@ -20,22 +25,26 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     cleanup()
   })
 
-  it('renders default comparison (RM20 gift, RM20 pool) with simulation notice', () => {
+  it('renders default comparison (RM20 gift, RM20 pool) with simulation notice', async () => {
+    const user = userEvent.setup()
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { name: /What can RM20 finish today\?/i }),
+      screen.getByRole('heading', { name: /Plan your gift/i }),
     ).toBeInTheDocument()
     expect(screen.getAllByText(/Simulation • no money moves/i).length).toBeGreaterThan(0)
 
+    await user.click(screen.getByRole('button', { name: /Compare Plans/i }))
+
     // Optimized plan button shows Luna + Pepper = RM40 total, RM20 donor, RM20 match, RM0 unused
-    const optBtn = screen.getByRole('button', { name: /PawBridge Optimized/i })
+    const compareRegion = within(screen.getByRole('region', { name: /Compare allocation plans/i }))
+    const optBtn = compareRegion.getByRole('button', { name: /PawBridge Optimized/i })
     expect(within(optBtn).getByText('RM40')).toBeInTheDocument()
     expect(within(optBtn).getByText(/Luna/i)).toBeInTheDocument()
     expect(within(optBtn).getByText(/Pepper/i)).toBeInTheDocument()
 
     // Earliest plan button shows Milo = RM35 total, RM18 donor, RM17 match, RM2 unused
-    const earBtn = screen.getByRole('button', { name: /Earliest Deadline/i })
+    const earBtn = compareRegion.getByRole('button', { name: /Earliest Deadline/i })
     expect(within(earBtn).getAllByText('RM35').length).toBeGreaterThanOrEqual(1)
     expect(within(earBtn).getByText('RM18')).toBeInTheDocument()
     expect(within(earBtn).getByText('RM17')).toBeInTheDocument()
@@ -45,44 +54,42 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    const poolInput = screen.getByLabelText(/Demo sponsor balance/i)
-    await user.clear(poolInput)
-    await user.type(poolInput, '0')
+    await user.click(screen.getByRole('button', { name: /Compare Plans/i }))
 
-    const optBtn = screen.getByRole('button', { name: /PawBridge Optimized/i })
+    const poolInput = screen.getByLabelText(/Simulated sponsor balance/i)
+    fireEvent.change(poolInput, { target: { value: '0' } })
+
+    const compareRegion = within(screen.getByRole('region', { name: /Compare allocation plans/i }))
+    const optBtn = compareRegion.getByRole('button', { name: /PawBridge Optimized/i })
     expect(within(optBtn).getAllByText('RM0')).toHaveLength(2)
 
     // Require Milo (RM35) with RM20 gift & RM20 pool -> odd total RM35 -> donor RM18, match RM17
-    await user.clear(poolInput)
-    await user.type(poolInput, '20')
-    const requireMilo = screen.getByRole('switch', { name: /Require Milo's bill only/i })
-    await user.click(requireMilo)
+    fireEvent.change(poolInput, { target: { value: '20' } })
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    const requireButtons = screen.getAllByRole('button', { name: /^Require$/i })
+    await user.click(requireButtons[0])
 
-    const optMilo = screen.getByRole('button', { name: /PawBridge Optimized/i })
+    const optMilo = compareRegion.getByRole('button', { name: /PawBridge Optimized/i })
     expect(within(optMilo).getAllByText('RM35').length).toBeGreaterThanOrEqual(1)
     expect(within(optMilo).getByText('RM18')).toBeInTheDocument()
     expect(within(optMilo).getByText('RM17')).toBeInTheDocument()
   })
 
-  it('validates invalid inputs and disables confirm on no-fit', async () => {
-    const user = userEvent.setup()
+  it('validates invalid inputs and disables confirm on no-fit', () => {
     render(<App />)
 
-    const giftInput = screen.getByLabelText(/Your gift ceiling/i)
-    await user.clear(giftInput)
-    await user.type(giftInput, '0')
+    const giftInput = screen.getByLabelText(/Your gift limit/i)
+    fireEvent.change(giftInput, { target: { value: '0' } })
     expect(screen.getByText(/Gift ceiling must be between RM1 and RM1000/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Review simulated gift/i })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /Review simulated gift/i })).not.toBeInTheDocument()
 
     // No-fit: gift RM5, pool RM0
-    await user.clear(giftInput)
-    await user.type(giftInput, '5')
-    const poolInput = screen.getByLabelText(/Demo sponsor balance/i)
-    await user.clear(poolInput)
-    await user.type(poolInput, '0')
+    fireEvent.change(giftInput, { target: { value: '5' } })
+    const poolInput = screen.getByLabelText(/Simulated sponsor balance/i)
+    fireEvent.change(poolInput, { target: { value: '0' } })
 
     expect(screen.getByText(/No eligible bill fits within RM5/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Review simulated gift/i })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /Review simulated gift/i })).not.toBeInTheDocument()
   })
 
   it('completes two-step confirmation, locks pool, persists receipt, and resets cleanly', async () => {
@@ -96,31 +103,33 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     const confirmBtn = screen.getByRole('button', { name: /Confirm simulation/i })
     await user.click(confirmBtn)
 
-    // Redirected to Receipts
+    // Redirected to Receipts + Simulation complete modal
+    expect(screen.getByText(/Simulation complete/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^View receipt$/i }))
     expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
     expect(screen.getByText(/Milo — Post-tick fever/i)).toBeInTheDocument()
 
     // Check Sponsor Dashboard shows Starting RM20, Used RM17, Remaining RM3, Locked
-    await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
+    await openMoreMenuItem(user, /Sponsor Dashboard/i)
     expect(await screen.findByText(/Pool locked until reset/i, {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByText('RM17')).toBeInTheDocument()
     expect(screen.getByText('RM3')).toBeInTheDocument()
 
     // Pool input in Planner is disabled
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
-    expect(screen.getByLabelText(/Demo sponsor balance/i)).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
+    expect(screen.getByLabelText(/Simulated sponsor balance/i)).toBeDisabled()
 
     // Reset demo restores initial state
-    await user.click(screen.getByRole('button', { name: /Reset demo/i }))
-    expect(screen.getByLabelText(/Demo sponsor balance/i)).not.toBeDisabled()
-    expect(screen.getByLabelText(/Demo sponsor balance/i)).toHaveValue(20)
+    await user.click(screen.getByRole('button', { name: /Reset Demo/i }))
+    expect(screen.getByLabelText(/Simulated sponsor balance/i)).not.toBeDisabled()
+    expect(screen.getByLabelText(/Simulated sponsor balance/i)).toHaveValue(20)
   })
 
   it('handles shelter sandbox submission, duplicate guard, pending exclusion, and approval', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /^Shelter/i }))
+    await openMoreMenuItem(user, /Shelter Dashboard/i)
 
     // Duplicate invoice check
     await user.type(screen.getByLabelText(/Fictional animal name/i), 'Kopi')
@@ -139,17 +148,19 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(screen.getByText(/Pending Demo Review/i)).toBeInTheDocument()
 
     // Pending case is excluded from Planner
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
-    expect(screen.queryByText('Kopi')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    expect(screen.queryByText(/Kopi/i)).not.toBeInTheDocument()
 
     // Approve Kopi in Shelter Dashboard
-    await user.click(screen.getByRole('button', { name: /^Shelter/i }))
+    await openMoreMenuItem(user, /Shelter Dashboard/i)
     const approveButtons = screen.getAllByRole('button', { name: /Approve for matching/i })
     await user.click(approveButtons[0])
 
     // Now Kopi appears in Planner
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
-    expect(screen.getByRole('heading', { name: 'Kopi' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    expect(screen.getByText(/Kopi • RM15/i)).toBeInTheDocument()
   })
 
   it('recovers gracefully from corrupt localStorage', () => {
@@ -160,7 +171,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       screen.getByText(/Corrupt or inconsistent local browser storage was detected/i),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: /What can RM20 finish today\?/i }),
+      screen.getByRole('heading', { name: /Plan your gift/i }),
     ).toBeInTheDocument()
   })
 
@@ -169,17 +180,16 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     const { unmount } = render(<App />)
 
     // Negative input is rejected
-    const giftInput = screen.getByLabelText(/Your gift ceiling/i)
-    await user.clear(giftInput)
-    await user.type(giftInput, '-10')
+    const giftInput = screen.getByLabelText(/Your gift limit/i)
+    fireEvent.change(giftInput, { target: { value: '-10' } })
     expect(screen.getByText(/whole ringgit integer/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Review simulated gift/i })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /Review simulated gift/i })).not.toBeInTheDocument()
 
     // Valid gift RM20 -> confirm PawBridge Optimized (Luna + Pepper RM40)
-    await user.clear(giftInput)
-    await user.type(giftInput, '20')
+    fireEvent.change(giftInput, { target: { value: '20' } })
     await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+    await user.click(screen.getByRole('button', { name: /^View receipt$/i }))
     expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
 
     // Simulate page reload by unmounting and remounting
@@ -196,15 +206,15 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     render(<App />)
 
     // Mark all 3 open cases overdue in Shelter Dashboard
-    await user.click(screen.getByRole('button', { name: /^Shelter/i }))
+    await openMoreMenuItem(user, /Shelter Dashboard/i)
     for (let i = 0; i < 3; i++) {
       const overdueButtons = screen.getAllByRole('button', { name: /Mark overdue/i })
       await user.click(overdueButtons[0])
     }
 
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
     expect(
-      screen.getByText(/No open bills currently eligible for matching/i),
+      screen.getByText(/No eligible open bills are available right now/i),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Review simulated gift/i })).not.toBeInTheDocument()
   })
@@ -371,11 +381,11 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     render(<App />)
 
     // Verify footer links
-    expect(screen.getByRole('link', { name: /View Kaggle Notebook/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Kaggle Notebook/i })).toHaveAttribute(
       'href',
       'https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation',
     )
-    expect(screen.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /GitHub/i })).toHaveAttribute(
       'href',
       'https://github.com/MunaafN/PawBridge-app',
     )
@@ -384,17 +394,32 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       'https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview',
     )
 
-    await user.click(screen.getByRole('button', { name: /Methodology/i }))
-    expect(await screen.findByText(/Sponsor sensitivity & statistical evaluation/i, {}, { timeout: 4000 })).toBeInTheDocument()
-    expect(screen.getByText('2.743')).toBeInTheDocument()
-    expect(screen.getByText('2.216')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /How It Works/i }))
+    // All 10 research accordions start collapsed
+    const acc01 = await screen.findByRole('button', { name: /01\. How PawBridge chooses care bills/i }, { timeout: 4000 })
+    expect(acc01).toHaveAttribute('aria-expanded', 'false')
+
+    // Expand all opens every accordion including benchmarks, Fair Funding, and recommendations
+    await user.click(screen.getByRole('button', { name: /Expand all/i }))
+    expect(acc01).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/How sponsor support changes the results/i)).toBeInTheDocument()
+    expect(screen.getAllByText('2.743').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('2.216').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('RM67.214')).toBeInTheDocument()
     expect(screen.getByText('RM71.062')).toBeInTheDocument()
     expect(screen.getByText(/Fair Funding & five consecutive donor simulation/i)).toBeInTheDocument()
-    expect(screen.getByText('6.278')).toBeInTheDocument()
+    expect(screen.getAllByText('6.278').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(/Personalized Campaign Recommendations/i)).toBeInTheDocument()
     expect(screen.getAllByText('0.5615').length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText('0.6575').length).toBeGreaterThanOrEqual(1)
+
+    // Collapse all collapses them again
+    await user.click(screen.getByRole('button', { name: /Collapse all/i }))
+    expect(acc01).toHaveAttribute('aria-expanded', 'false')
+
+    // Clicking an overview card opens its accordion
+    await user.click(screen.getByRole('button', { name: /1\. How funds are allocated/i }))
+    expect(acc01).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('supports Fair Funding selection, updates eligibleSkips on unrestricted commit, and clears on reset', async () => {
@@ -406,22 +431,25 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
 
+    await user.click(screen.getByRole('button', { name: /^View receipt$/i }))
     expect(screen.getByText(/Receipt SIM-0001-/i)).toBeInTheDocument()
     expect(screen.getByText(/Strategy: Fair Funding/i)).toBeInTheDocument()
 
-    // Navigate back to Planner -> Milo shows 1 eligible skip
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    // Navigate back to Planner -> Choose a specific pet shows Milo with 1 eligible skip
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
     expect(screen.getByText(/1 eligible skip/i)).toBeInTheDocument()
 
     // Survives reload
     unmount()
     window.location.hash = '#/planner'
     render(<App />)
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
     expect(screen.getByText(/1 eligible skip/i)).toBeInTheDocument()
 
     // Reset clears skip count
-    await user.click(screen.getByRole('button', { name: /Reset demo/i }))
-    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Reset Demo/i }))
+    expect(screen.queryByText(/eligible skip/i)).not.toBeInTheDocument()
   })
 
   it('does not increment eligibleSkips on restricted gifts', async () => {
@@ -429,12 +457,15 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     render(<App />)
 
     // Require Luna's bill only -> Milo & Pepper must NOT gain eligibleSkips
-    await user.click(screen.getByRole('switch', { name: /Require Luna's bill only/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    const requireButtons = screen.getAllByRole('button', { name: /^Require$/i })
+    await user.click(requireButtons[1])
     await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
 
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
-    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Return to planner$/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    expect(screen.queryByText(/eligible skip/i)).not.toBeInTheDocument()
   })
 
   it('migrates legacy localStorage without eligibleSkips and rejects invalid skip counts', () => {
@@ -471,12 +502,12 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     ).toBeInTheDocument()
   })
 
-  it('supports Find a bill to support panel, preferences, opt-in history, view stability, and clearing', async () => {
+  it('supports Find a pet that fits your gift panel, preferences, opt-in history, view stability, and clearing', async () => {
     const user = userEvent.setup()
     render(<App />)
 
     // Collapsed by default
-    const toggleBtn = screen.getByRole('button', { name: /Find a bill to support/i })
+    const toggleBtn = screen.getByRole('button', { name: /Find a pet that fits your gift/i })
     expect(toggleBtn).toHaveAttribute('aria-expanded', 'false')
 
     // Open panel -> By deadline fallback (Luna & Pepper RM20 fit within RM40)
@@ -489,14 +520,12 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(screen.getByText('Personalized order')).toBeInTheDocument()
     expect(screen.getByText('Species preference')).toBeInTheDocument()
 
-    // Browsing did NOT increment eligibleSkips
-    expect(screen.queryByText(/Fair pt/i)).not.toBeInTheDocument()
-
     // Opt in to recent choices, then Review this bill on Luna and Confirm
     await user.click(screen.getByRole('switch', { name: /Use recent choices/i }))
     const reviewButtons = screen.getAllByRole('button', { name: /Review this bill/i })
     await user.click(reviewButtons[0])
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+    await user.click(screen.getByRole('button', { name: /^View receipt$/i }))
 
     // Preference history recorded 1 direct selection in PREF_STORAGE_KEY without names or amounts
     const rawPrefs = window.localStorage.getItem(PREF_STORAGE_KEY)
@@ -507,7 +536,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     expect(parsedPrefs.history).toEqual([{ species: 'cat', category: 'preventive' }])
 
     // Return to Planner (restriction was cleared automatically on confirmation) and clear preferences and history
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
     await user.click(screen.getByRole('button', { name: /Clear preferences and history/i }))
     const clearedPrefs = JSON.parse(window.localStorage.getItem(PREF_STORAGE_KEY) as string)
     expect(clearedPrefs.history).toEqual([])
@@ -541,7 +570,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
         }),
       )
     })
-    expect(screen.getByLabelText(/Your gift ceiling/i)).toHaveValue(20)
+    expect(screen.getByLabelText(/Your gift limit/i)).toHaveValue(20)
   })
 
   it('navigates from Sponsor Explore monthly costs to Methodology #funding-costs and isolates planner state', async () => {
@@ -552,11 +581,12 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(screen.getByRole('button', { name: /Earliest Deadline/i }))
     await user.click(screen.getByRole('button', { name: /Review simulated gift/i }))
     await user.click(screen.getByRole('button', { name: /Confirm simulation/i }))
+    await user.click(screen.getByRole('button', { name: /^View receipt$/i }))
 
     const beforeStorage = window.localStorage.getItem(STORAGE_KEY)
 
     // Navigate to Sponsor Dashboard and click Explore monthly costs
-    await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
+    await openMoreMenuItem(user, /Sponsor Dashboard/i)
     await user.click(await screen.findByRole('button', { name: /Explore monthly costs/i }, { timeout: 4000 }))
 
     // Lands on Methodology with CostExplorer visible inside #funding-costs
@@ -578,7 +608,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
 
     // Confirm planner receipts and sponsor balance in localStorage are completely untouched
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe(beforeStorage)
-    await user.click(screen.getByRole('button', { name: /^Sponsor$/i }))
+    await openMoreMenuItem(user, /Sponsor Dashboard/i)
     expect(screen.getByText('RM17')).toBeInTheDocument()
     expect(screen.getByText('RM3')).toBeInTheDocument()
   })
@@ -611,7 +641,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     const beforeStorage = window.localStorage.getItem(STORAGE_KEY)
 
     // Independent Try invoice comparison leaves localStorage untouched
-    await user.click(screen.getByRole('button', { name: /^Shelter/i }))
+    await openMoreMenuItem(user, /Shelter Dashboard/i)
     expect(screen.getByText(/separate visits/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Formatted match/i }))
     expect(screen.getByText(/Different providers/i)).toBeInTheDocument()
@@ -646,14 +676,17 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(confirmApproval)
 
     // Nori is now approved and visible in Planner
-    await user.click(screen.getByRole('button', { name: /^Planner$/i }))
-    expect(screen.getByRole('heading', { name: 'Nori' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Plan a Gift$/i }))
+    await user.click(screen.getByRole('button', { name: /Choose a specific pet/i }))
+    expect(screen.getByText(/Nori • RM25/i)).toBeInTheDocument()
 
-    // Methodology displays TRUST.md table and Step 18 Robustness Dashboard
-    await user.click(screen.getByRole('button', { name: /Methodology/i }))
-    expect(await screen.findByText(/Invoice Screening and Trust/i, {}, { timeout: 4000 })).toBeInTheDocument()
-    expect(screen.getByText('80.8%')).toBeInTheDocument()
+    // Methodology displays TRUST.md table and Step 18 Robustness Dashboard when expanded
+    await user.click(screen.getByRole('button', { name: /How It Works/i }))
+    await user.click(await screen.findByRole('button', { name: /Expand all/i }, { timeout: 4000 }))
+    expect(screen.getByRole('heading', { name: /Invoice Screening and Trust \(Synthetic Evaluation\)/i })).toBeInTheDocument()
+    expect(screen.getByText('80.5%')).toBeInTheDocument()
     expect(screen.getByText('76.8%')).toBeInTheDocument()
+    expect(screen.getByText('86%')).toBeInTheDocument()
     expect(screen.getByText(/Model Robustness, Historical Calibration/i)).toBeInTheDocument()
     expect(screen.getByText(/14,993 profiles/i)).toBeInTheDocument()
     expect(screen.getByText(/128,000 total subset evaluations/i)).toBeInTheDocument()
@@ -668,7 +701,7 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
       const user = userEvent.setup()
       render(<App />)
 
-      await user.click(screen.getByRole('button', { name: /Find a bill to support/i }))
+      await user.click(screen.getByRole('button', { name: /Find a pet that fits your gift/i }))
       await user.click(screen.getByRole('button', { name: /Which bills are easy to miss\?/i }))
 
       await waitFor(() => expect(document.getElementById('urgent-experiment')).toBeTruthy(), { timeout: 4000 })

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, Check, CheckCircle2, Copy, Printer, RotateCcw, Share2 } from 'lucide-react'
 import type { AnimalCase } from '@/data/seedCases'
 import type { StrategyKey } from '@/lib/planner'
+import { SleepingCatSvg } from '@/components/PawBridgeBrand'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
@@ -53,20 +54,25 @@ export function ReceiptView({
 
   if (receipts.length === 0) {
     return (
-      <section className="mx-auto max-w-2xl rounded-lg border border-[#E4DDD0] bg-white p-8 text-center">
+      <section className="mx-auto max-w-2xl rounded-3xl border border-[#E4E8E3] bg-white p-8 text-center sm:p-10">
+        <SleepingCatSvg className="mx-auto mb-3 h-20 w-28" />
         <Badge variant="amber" className="mb-3">
           Simulation • no money moves
         </Badge>
-        <h2 className="font-display text-2xl font-semibold text-[#1A2420]">
+        <h2 className="pb-card-title text-[#192E26]">
           No simulated receipts yet
         </h2>
-        <p className="mt-2 text-sm text-[#4B5952]">
-          Select an allocation plan in the Donor Planner, complete the review step, and confirm a simulated gift to generate a transparent itemized receipt and transaction history.
+        <p className="mt-2 text-sm text-[#52635C]">
+          Select an allocation plan in the Gift Planner, complete the review step, and confirm a simulated gift to generate a transparent itemized receipt and transaction history.
         </p>
         <div className="mt-6">
-          <Button type="button" onClick={onBackToPlanner}>
-            <ArrowLeft className="h-4 w-4" />
-            Go to Donor Planner
+          <Button
+            type="button"
+            onClick={onBackToPlanner}
+            className="rounded-xl bg-[#174C3C] text-white hover:bg-[#10382D]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Go to Gift Planner
           </Button>
         </div>
       </section>

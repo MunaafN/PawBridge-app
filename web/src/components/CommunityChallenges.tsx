@@ -975,23 +975,23 @@ export function CommunityChallenges({
 
   return (
     <section aria-labelledby="challenges-heading" className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4DDD0] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3E7E2] pb-5">
         <div>
           <Badge variant="amber" className="mb-2">
             Simulation only • No money moves.
           </Badge>
-          <h2
+          <h1
             id="challenges-heading"
-            className="font-display text-2xl font-semibold text-[#1A2420] sm:text-3xl"
+            className="pb-page-title text-[#172E25]"
           >
-            Community Sponsor Challenges
-          </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#4B5952]">
-            Create a group challenge with an independent RM200 goal and its own sponsor matching pool, separate from your personal Donor Planner balance and receipts.
+            Give together
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-[#53635B]">
+            Create a simulated group challenge with a separate sponsor pool and a RM200 goal.
           </p>
         </div>
 
-        <Button type="button" variant="outline" size="sm" onClick={onBackToPlanner}>
+        <Button type="button" variant="outline" size="sm" onClick={onBackToPlanner} className="rounded-xl">
           <ArrowLeft className="h-4 w-4" />
           Back to Planner
         </Button>
@@ -1039,19 +1039,19 @@ export function CommunityChallenges({
           className="rounded-lg border border-[#E4DDD0] bg-white p-5 space-y-5"
         >
           <div>
-            <h3 className="font-display text-lg font-semibold text-[#1A2420]">
+            <h2 className="font-display text-lg font-semibold text-[#172E25]">
               {mode === 'shared'
                 ? 'Create a shared challenge room'
                 : 'Start an in-memory practice challenge'}
-            </h3>
-            <p className="mt-1 text-xs text-[#4B5952]">
+            </h2>
+            <p className="mt-1 text-xs text-[#53635B]">
               {mode === 'shared'
-                ? 'Anyone with the link can make simulated pledges. No ownership verification. Requires Vercel API + Upstash Redis.'
+                ? 'Anyone with the link can make simulated pledges. Rooms use temporary server-side storage and have no ownership verification.'
                 : 'Practice runs in memory on this device only and resets on reload. No share link is generated.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="ch-track" className="block text-xs font-medium text-[#1A2420]">
                 Circle track

@@ -1,24 +1,24 @@
 .pb16 {
   padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid #e4ddd0;
-  border-radius: 0.5rem;
+  border: 1px solid #e3e7e2;
+  border-radius: 1rem;
   background-color: #ffffff;
-  color: #1a2420;
+  color: #172e25;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
 .pb16 h2 {
-  font-family: "Fraunces", Georgia, Cambria, serif;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 1.25rem;
-  font-weight: 600;
-  color: #1a2420;
+  font-weight: 700;
+  color: #172e25;
   margin-bottom: 0.35rem;
 }
 
 .pb16 > p {
-  font-size: 0.8125rem;
-  color: #4b5952;
+  font-size: 0.875rem;
+  color: #53635b;
   margin-bottom: 1rem;
 }
 
@@ -45,11 +45,24 @@
   border-color: #1b4332;
 }
 
+.pb16 .pb16-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .pb16 .pb16-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
 .pb16 .pb16-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.85rem;
-  margin-block: 1.15rem;
+  margin-top: 1rem;
 }
 
 .pb16 label {
@@ -92,18 +105,19 @@
 }
 
 .pb16 [role="status"] {
-  border: 1px solid #e4ddd0;
-  border-radius: 0.5rem;
-  background: #faf7f2;
-  padding: 1rem;
+  border: 1px solid #c8d1cb;
+  border-radius: 0.75rem;
+  background: #f2f8f4;
+  padding: 1.15rem;
 }
 
 .pb16 [role="status"] h3 {
-  font-family: "Fraunces", Georgia, Cambria, serif;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #1b4332;
-  margin-bottom: 0.5rem;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: #174c3c;
+  margin-bottom: 0.65rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .pb16 dl > div {

@@ -22,27 +22,31 @@ export default function CostExplorer() {
   return <section className="pb16" aria-label="Monthly funding scenarios">
     <h2>What could 1,000 visitors fund?</h2>
     <p>One month, 1,000 active users. These are illustrative assumptions. No money moves and nothing here changes a challenge or receipt.</p>
-    <div className="pb16-actions">
-      <button type="button" onClick={()=>setValues(['5','20','0','90','3','50','50'])}>Low uptake</button>
-      <button type="button" onClick={()=>setValues(defaults)}>Reset example</button>
-      <button type="button" onClick={()=>setValues(values.map((x,i)=>i===2?'0':x))}>Remove sponsor</button>
-    </div>
-    <div className="pb16-grid">{fields.map(([label,min,max],i)=>
-      <label key={label}>{label}
-        <input type="number" min={min} max={max} step={i===4?0.01:1} value={values[i]} aria-invalid={invalid[i]}
-          onChange={e=>{const val=e.currentTarget.value;setValues(old=>old.map((x,j)=>i===j?val:x))}}/>
-        {invalid[i]&&<small>Enter {i===4?'a percentage with up to two decimal places':'a whole number'} from {min} to {max}.</small>}
-      </label>)}</div>
-    <div role="status" aria-live="polite" aria-atomic="true">
-      {out?<><h3>{out.balanceSen<0?'Funding shortfall':'Balance after modeled costs'} · {money(Math.abs(out.balanceSen))}</h3>
-      <dl>{[
-        ['Donor share ('+(n/10).toFixed(1)+'% give)',money(out.donorSen)],
-        ['Sponsor match used',money(out.sponsorSen)],
-        ['Combined funding',money(out.donorSen+out.sponsorSen)],
-        ['Processing fees',money(out.feeSen)],
-        ['Total modeled costs',money(out.costSen)],
-        ['First donor count covering costs',out.threshold===null?'Unreachable within 1,000':String(out.threshold)],
-      ].map(([key,val])=><div key={key}><dt>{key}</dt><dd>{val}</dd></div>)}</dl></>:<p>Check the highlighted fields to see the estimate.</p>}
+    <div className="pb16-layout">
+      <div>
+        <div className="pb16-actions">
+          <button type="button" onClick={()=>setValues(['5','20','0','90','3','50','50'])}>Low uptake</button>
+          <button type="button" onClick={()=>setValues(defaults)}>Reset example</button>
+          <button type="button" onClick={()=>setValues(values.map((x,i)=>i===2?'0':x))}>Remove sponsor</button>
+        </div>
+        <div className="pb16-grid">{fields.map(([label,min,max],i)=>
+          <label key={label}>{label}
+            <input type="number" min={min} max={max} step={i===4?0.01:1} value={values[i]} aria-invalid={invalid[i]}
+              onChange={e=>{const val=e.currentTarget.value;setValues(old=>old.map((x,j)=>i===j?val:x))}}/>
+            {invalid[i]&&<small>Enter {i===4?'a percentage with up to two decimal places':'a whole number'} from {min} to {max}.</small>}
+          </label>)}</div>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {out?<><h3>{out.balanceSen<0?'Funding shortfall':'Balance after modeled costs'} · {money(Math.abs(out.balanceSen))}</h3>
+        <dl>{[
+          ['Donor share ('+(n/10).toFixed(1)+'% give)',money(out.donorSen)],
+          ['Sponsor match used',money(out.sponsorSen)],
+          ['Combined funding',money(out.donorSen+out.sponsorSen)],
+          ['Processing fees',money(out.feeSen)],
+          ['Total modeled costs',money(out.costSen)],
+          ['First donor count covering costs',out.threshold===null?'Unreachable within 1,000':String(out.threshold)],
+        ].map(([key,val])=><div key={key}><dt>{key}</dt><dd>{val}</dd></div>)}</dl></>:<p>Check the highlighted fields to see the estimate.</p>}
+      </div>
     </div>
     <details><summary>How the estimate works</summary>
       <p>Each donor gives once. A separate monthly sponsor pool matches eligible gifts 1:1 until exhausted. This assumes sufficient eligible expenses across campaigns. Processing fees apply to donor gifts only. A sponsor transfer has no fee in this example.</p>

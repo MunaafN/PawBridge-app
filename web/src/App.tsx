@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FundingBreakdownChart, SponsorDashboard, HowItWorksSection } from '@/components/DeferredViews'
+import { SponsorDashboard, HowItWorksSection } from '@/components/DeferredViews'
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
-  Lock,
-  RotateCcw,
-  ShieldAlert,
-  Users,
 } from 'lucide-react'
 import type { AnimalCase, CaseStatus } from '@/data/seedCases'
 import {
@@ -40,14 +35,22 @@ import {
   type PersistedState,
   type PreferenceState,
 } from '@/lib/storage'
-import { PawPrint } from 'lucide-react'
-import { CareGallery } from '@/components/CareGallery'
-import { CaseCard } from '@/components/CaseCard'
+import { AppFooter } from '@/components/AppFooter'
+import {
+  AppHeader,
+  MobileBottomNav,
+  SimulationDisclosureBar,
+  type AppRouteTab,
+} from '@/components/AppHeader'
 import { CommunityChallenges } from '@/components/CommunityChallenges'
+import { HeroSection } from '@/components/HeroSection'
+import { HowItWorksStrip } from '@/components/HowItWorksStrip'
 import { InvoiceDialog } from '@/components/InvoiceDialog'
-import { PlanComparison } from '@/components/PlanComparison'
+import { SuccessAnimation } from '@/components/PawBridgeBrand'
+import { PetDetailsDrawer } from '@/components/PetDetailsDrawer'
+import { PetGallery } from '@/components/PetGallery'
+import { PlannerWorkspace } from '@/components/PlannerWorkspace'
 import { ReceiptView, type SimulationReceipt } from '@/components/ReceiptView'
-import { RecommendationPanel } from '@/components/RecommendationPanel'
 import {
   buildLocalInvoiceHistory,
   toReviewRow,
@@ -63,16 +66,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
 
-type RouteTab =
-  | 'planner'
-  | 'challenge'
-  | 'shelter'
-  | 'sponsor'
-  | 'receipts'
-  | 'how-it-works'
+type RouteTab = AppRouteTab
 
 interface ReviewSnapshot {
   previousSelection?: string | null
@@ -101,8 +96,9 @@ function parseHashRoute(): {
   if (hash === 'shelter') return { route: 'shelter', challengeId: null, sectionId }
   if (hash === 'sponsor') return { route: 'sponsor', challengeId: null, sectionId }
   if (hash === 'receipts') return { route: 'receipts', challengeId: null, sectionId }
+  if (hash === 'planner') return { route: 'planner', challengeId: null, sectionId }
   if (hash === 'how-it-works') return { route: 'how-it-works', challengeId: null, sectionId }
-  return { route: 'planner', challengeId: null, sectionId }
+  return { route: 'explore', challengeId: null, sectionId }
 }
 
 function validateWholeRM(
@@ -168,6 +164,8 @@ export function App() {
   )
 
   const [invoiceCase, setInvoiceCase] = useState<AnimalCase | null>(null)
+  const [selectedGalleryPet, setSelectedGalleryPet] = useState<AnimalCase | null>(null)
+  const [completedReceipt, setCompletedReceipt] = useState<SimulationReceipt | null>(null)
   const [reviewSnapshot, setReviewSnapshot] = useState<ReviewSnapshot | null>(null)
   const [reviewError, setReviewError] = useState<string | null>(null)
   const [isCommitting, setIsCommitting] = useState(false)
@@ -325,29 +323,14 @@ export function App() {
   const inputsValid = giftValidation.value !== null && poolValidation.value !== null
 
   const openCases = useMemo(() => cases.filter((c) => c.status === 'open'), [cases])
-  const fundedCases = useMemo(() => cases.filter((c) => c.status === 'funded'), [cases])
   const pendingCount = useMemo(
     () => cases.filter((c) => c.status === 'pending').length,
     [cases],
-  )
-  const excludedCount = useMemo(
-    () => cases.filter((c) => c.status === 'overdue' || c.status === 'flagged').length,
-    [cases],
-  )
-
-  const plannerVisibleCases = useMemo(
-    () => [...openCases, ...fundedCases],
-    [openCases, fundedCases],
   )
 
   const eligibleCases = useMemo(() => {
     if (!requiredCaseId) return openCases
     return openCases.filter((c) => c.id === requiredCaseId)
-  }, [openCases, requiredCaseId])
-
-  const requiredCaseName = useMemo(() => {
-    if (!requiredCaseId) return null
-    return openCases.find((c) => c.id === requiredCaseId)?.name ?? null
   }, [openCases, requiredCaseId])
 
   const plans = useMemo(() => {
@@ -360,10 +343,6 @@ export function App() {
   }, [inputsValid, eligibleCases, giftValidation.value, poolValidation.value])
 
   const activePlan = plans ? plans[selectedStrategy] : null
-  const selectedIdsSet = useMemo(
-    () => new Set(activePlan ? activePlan.cases.map((c) => c.id) : []),
-    [activePlan],
-  )
 
   const recommendationResult = useMemo(() => {
     if (!inputsValid || requiredCaseId !== null) {
@@ -671,6 +650,7 @@ export function App() {
         applyPersistedState(nextState)
         setReviewSnapshot(null)
         setReviewError(null)
+        setCompletedReceipt(newReceipt)
         navigate('receipts')
       })
     } finally {
@@ -771,36 +751,53 @@ export function App() {
   const poolRemainingNum =
     poolValidation.value !== null ? poolValidation.value : Math.max(0, startingPool)
 
+  const showReset =
+    hasConfirmedOnce ||
+    cases.length !== 3 ||
+    giftInput !== '20' ||
+    poolInput !== '20' ||
+    requiredCaseId !== null
+
+  const emptyPlan: ComputedPlan = {
+    strategy: 'optimized',
+    label: 'PawBridge Optimized',
+    cases: [],
+    totalPoints: 0,
+    quote: {
+      ids: [],
+      total: 0,
+      donor: 0,
+      match: 0,
+      unused: giftValidation.value ?? 0,
+    },
+  }
+
   return (
     <>
-      <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAF7F2] text-[#1A2420]">
+      <div className="pb-mobile-safe-bottom flex min-h-screen flex-col overflow-x-hidden bg-[#FCFAF5] text-[#192E26]">
         <a
           href="#main-content"
-          onClick={e=>{e.preventDefault(); document.getElementById('main-content')?.focus()}}
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#1B4332] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+          onClick={(e) => {
+            e.preventDefault()
+            document.getElementById('main-content')?.focus()
+          }}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[#174C3C] focus:px-3.5 py-2 text-xs font-semibold text-white"
         >
           Skip to main content
         </a>
-        {/* Top Simulation Banner */}
-        <div className="no-print border-b border-[#E4DDD0] bg-[#1B4332] px-4 py-2 text-center text-xs font-medium text-[#FAF7F2]">
-          <span className="text-[#E8F0EB]">
-            Simulation only. No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional.
-          </span>
-        </div>
 
-        <header className="pb-header no-print">
-          <div className="pb-wrap">
-            <a href="#/planner" onClick={e=>{e.preventDefault();navigate('planner')}}><PawPrint fill="currentColor" aria-hidden="true"/>PawBridge</a>
-            <nav aria-label="Main navigation">
-              {([['planner','Planner'],['challenge','Challenges'],['shelter','Shelter'],['receipts','Receipts ('+receipts.length+')'],['how-it-works','Methodology'],['sponsor','Sponsor']] as const).map(([key,label])=>
-                <button key={key} type="button" onClick={()=>navigate(key)} aria-current={route===key?'page':undefined}>
-                  {label}{key==='shelter' && pendingCount>0 && <span> ({pendingCount})</span>}
-                </button>)}
-            </nav>
-          </div>
-        </header>
+        <SimulationDisclosureBar />
 
-        <main id="main-content" tabIndex={-1} className={route==='planner'?'pb-wrap flex-1 py-8':'mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8'}>
+        <AppHeader
+          route={route}
+          receiptsCount={receipts.length}
+          pendingCount={pendingCount}
+          showReset={showReset}
+          onNavigate={(target) => navigate(target)}
+          onResetDemo={handleResetDemo}
+        />
+
+        <main id="main-content" tabIndex={-1} className="pb-container flex-1 py-8 sm:py-10">
           <div className="sr-only" aria-live="polite">
             {activePlan && inputsValid
               ? `Active plan ${activePlan.label}: ${activePlan.cases.length} ${activePlan.cases.length === 1 ? 'bill' : 'bills'}, total RM${activePlan.quote.total}, donor RM${activePlan.quote.donor}, sponsor match RM${activePlan.quote.match}, unused gift RM${activePlan.quote.unused}.`
@@ -928,423 +925,169 @@ export function App() {
 
           {route === 'how-it-works' && <HowItWorksSection target={targetSection} />}
 
-          {route === 'planner' && (
-            <div className="pb-enter space-y-8">
-              <CareGallery cases={openCases} gift={giftInput} ceiling={giftValidation.value}
-                pool={poolValidation.value} onGift={setGiftInput} review={pet => handleReviewRecommendedBill(pet, true)}
-                invoice={setInvoiceCase} challenges={()=>navigate('challenge')} />
-
-              {/* Workspace Header */}
-              <section className="flex flex-col justify-between gap-4 border-b border-[#E4DDD0] pb-6 sm:flex-row sm:items-end">
-                <div className="max-w-2xl">
-                  <Badge variant="amber" className="mb-2.5">
-                    Simulation • no money moves
-                  </Badge>
-                  <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1A2420] sm:text-4xl">
-                    What can RM{giftValidation.value ?? '…'} finish today?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5952] sm:text-base">
-                    Set your gift ceiling and demo sponsor balance to compare how PawBridge’s deadline-weighted optimizer and earliest-deadline sorting complete whole fictional shelter bills.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => navigate('challenge')}
-                  >
-                    <Users className="h-3.5 w-3.5" />
-                    Community Challenges
-                  </Button>
-                  {(hasConfirmedOnce ||
-                    cases.length !== 3 ||
-                    giftInput !== '20' ||
-                    poolInput !== '20' ||
-                    requiredCaseId !== null) && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleResetDemo}
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Reset demo
-                    </Button>
-                  )}
-                </div>
-              </section>
-
-              {/* Budget & Sponsor Pool Inputs */}
-              <section
-                aria-labelledby="budget-inputs-heading"
-                className="rounded-lg border border-[#E4DDD0] bg-white p-5"
-              >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2
-                      id="budget-inputs-heading" tabIndex={-1}
-                      className="font-display text-lg font-semibold text-[#1A2420]"
-                    >
-                      Donation budget &amp; sponsor matching
-                    </h2>
-                    <p className="text-xs text-[#4B5952]">
-                      Whole Malaysian Ringgit (RM) only. Sponsor matches up to half of any funded total, limited by the demo pool.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {/* Gift Ceiling */}
-                  <div>
-                    <label
-                      htmlFor="gift-ceiling-input"
-                      className="block text-sm font-medium text-[#1A2420]"
-                    >
-                      Your gift ceiling (RM1–1,000)
-                    </label>
-                    <div className="relative mt-1.5">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono-code text-sm font-medium text-[#4B5952]">
-                        RM
-                      </span>
-                      <Input
-                        id="gift-ceiling-input"
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={1000}
-                        step={1}
-                        value={giftInput}
-                        onChange={(e) => setGiftInput(e.target.value)}
-                        aria-invalid={Boolean(giftValidation.error)}
-                        aria-describedby="gift-ceiling-help"
-                        className={cn(
-                          'pl-10 font-mono-code tabular-nums',
-                          giftValidation.error && 'border-[#991B1B] focus-visible:ring-[#991B1B]',
-                        )}
-                      />
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {[10, 20, 35, 50].map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setGiftInput(String(preset))}
-                          className={cn(
-                            'rounded border px-2 py-0.5 font-mono-code text-xs transition-colors cursor-pointer',
-                            giftInput === String(preset)
-                              ? 'border-[#1B4332] bg-[#E8F0EB] font-semibold text-[#1B4332]'
-                              : 'border-[#E4DDD0] bg-[#FAF7F2] text-[#4B5952] hover:border-[#CFC5B4]',
-                          )}
-                        >
-                          RM{preset}
-                        </button>
-                      ))}
-                    </div>
-                    {giftValidation.error ? (
-                      <p
-                        id="gift-ceiling-help"
-                        role="alert"
-                        className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[#991B1B]"
-                      >
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                        {giftValidation.error}
-                      </p>
-                    ) : (
-                      <p id="gift-ceiling-help" className="mt-1.5 text-xs text-[#56665C]">
-                        Maximum donor contribution for this simulation.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Sponsor Balance */}
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="sponsor-pool-input"
-                        className="block text-sm font-medium text-[#1A2420]"
-                      >
-                        Demo sponsor balance (RM0–1,000)
-                      </label>
-                      {hasConfirmedOnce && (
-                        <Badge variant="amber">
-                          <Lock className="h-3 w-3" />
-                          Locked until reset
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="relative mt-1.5">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono-code text-sm font-medium text-[#4B5952]">
-                        RM
-                      </span>
-                      <Input
-                        id="sponsor-pool-input"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={1000}
-                        step={1}
-                        value={poolInput}
-                        disabled={hasConfirmedOnce}
-                        onChange={(e) => handlePoolChange(e.target.value)}
-                        aria-invalid={Boolean(poolValidation.error)}
-                        aria-describedby="sponsor-pool-help"
-                        className={cn(
-                          'pl-10 font-mono-code tabular-nums',
-                          poolValidation.error && 'border-[#991B1B] focus-visible:ring-[#991B1B]',
-                        )}
-                      />
-                    </div>
-                    {!hasConfirmedOnce && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {[0, 10, 20, 40].map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => handlePoolChange(String(preset))}
-                            className={cn(
-                              'rounded border px-2 py-0.5 font-mono-code text-xs transition-colors cursor-pointer',
-                              poolInput === String(preset)
-                                ? 'border-[#964509] bg-[#FEF3C7] font-semibold text-[#92400E]'
-                                : 'border-[#E4DDD0] bg-[#FAF7F2] text-[#4B5952] hover:border-[#CFC5B4]',
-                            )}
-                          >
-                            RM{preset}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {poolValidation.error ? (
-                      <p
-                        id="sponsor-pool-help"
-                        role="alert"
-                        className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[#991B1B]"
-                      >
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                        {poolValidation.error}
-                      </p>
-                    ) : (
-                      <p id="sponsor-pool-help" className="mt-1.5 text-xs text-[#56665C]">
-                        {hasConfirmedOnce
-                          ? `Pool editing is locked after your first confirmation (started at RM${startingPool}). Reset demo to edit.`
-                          : 'Simulated matching pool available before confirmation.'}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              {/* Optional Personalized Bill Discovery */}
-              <RecommendationPanel
-                isOpen={recOpen}
-                onToggleOpen={handleToggleRecOpen}
-                inputsValid={inputsValid}
+          {route === 'explore' && (
+            <div className="pb-enter space-y-12 sm:space-y-16">
+              <HeroSection
                 gift={giftValidation.value}
                 pool={poolValidation.value}
-                requiredCaseId={requiredCaseId}
-                onClearRestriction={() => setRequiredCaseId(null)}
-                preferences={prefState.preferences}
-                onChangePreferences={handleChangePreferences}
-                optInHistory={prefState.optInHistory}
-                onToggleOptInHistory={handleToggleOptInHistory}
-                historyCount={prefState.history.length}
-                onClearPreferencesAndHistory={handleClearPreferencesAndHistory}
-                recommendations={recommendationResult.items}
-                isDeadlineFallback={recommendationResult.isDeadlineFallback}
-                onReviewBill={handleReviewRecommendedBill}
-                onOpenUrgentExperiment={() =>
-                  navigate('how-it-works', null, 'urgent-experiment')
-                }
+                openCount={openCases.length}
+                onPlanGift={() => navigate('planner')}
+                onMeetPets={() => {
+                  const el = document.getElementById('meet-the-pets')
+                  el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+                }}
               />
 
-              {/* Open Animal Cases */}
-              <section aria-labelledby="cases-heading" className="space-y-4">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <h2
-                      id="cases-heading"
-                      className="font-display text-xl font-semibold text-[#1A2420] sm:text-2xl"
-                    >
-                      Eligible fictional animal expenses
-                    </h2>
-                    <p className="text-sm text-[#4B5952]">
-                      Approved bills in stable order. Toggle “Require this bill” on any open case to filter the planner to that bill alone.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#4B5952]">
-                    <span>{openCases.length} open for matching</span>
-                    {(pendingCount > 0 || excludedCount > 0) && (
-                      <button
-                        type="button"
-                        onClick={() => navigate('shelter')}
-                        className="text-[#1B4332] underline cursor-pointer"
-                      >
-                        ({pendingCount} pending, {excludedCount} excluded in Shelter)
-                      </button>
-                    )}
-                  </div>
-                </div>
+              <PetGallery
+                cases={openCases}
+                ceiling={giftValidation.value}
+                pool={poolValidation.value}
+                onSelectPet={setSelectedGalleryPet}
+                onOpenPlanner={() => navigate('planner')}
+                onOpenReceipts={() => navigate('receipts')}
+                onOpenShelter={() => navigate('shelter')}
+              />
 
-                {openCases.length === 0 ? (
-                  <div className="rounded-lg border border-[#E4DDD0] bg-white p-6 text-center">
-                    <CheckCircle2 className="mx-auto h-8 w-8 text-[#1B4332]" />
-                    <h3 className="font-display mt-2 text-lg font-semibold text-[#1A2420]">
-                      No open bills currently eligible for matching
-                    </h3>
-                    <p className="mt-1 text-sm text-[#4B5952]">
-                      View your generated receipts, approve pending cases in the Shelter sandbox, or reset the demo.
-                    </p>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                      <Button type="button" variant="outline" onClick={() => navigate('receipts')}>
-                        View receipts
-                      </Button>
-                      <Button type="button" variant="outline" onClick={() => navigate('shelter')}>
-                        Open Shelter sandbox
-                      </Button>
-                      <Button type="button" onClick={handleResetDemo}>
-                        <RotateCcw className="h-4 w-4" />
-                        Reset demo
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                  {plannerVisibleCases.map((animalCase) => (
-                    <CaseCard
-                      key={animalCase.id}
-                      animalCase={animalCase}
-                      isSelectedInPlan={selectedIdsSet.has(animalCase.id)}
-                      isRequired={requiredCaseId === animalCase.id}
-                      disableRequireToggle={
-                        requiredCaseId !== null && requiredCaseId !== animalCase.id
-                      }
-                      onToggleRequire={handleToggleRequire}
-                      onOpenInvoice={setInvoiceCase}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* Plan Comparison & Breakdown Chart */}
-              {plans && inputsValid && (
-                <>
-                  <PlanComparison
-                    optimized={plans.optimized}
-                    earliest={plans.earliest}
-                    fair={plans.fair}
-                    selectedStrategy={selectedStrategy}
-                    onSelectStrategy={setSelectedStrategy}
-                    eligibleCases={eligibleCases}
-                    gift={giftValidation.value as number}
-                    pool={poolValidation.value as number}
-                    requiredCaseName={requiredCaseName}
-                  />
-
-                  <FundingBreakdownChart
-                    optimized={plans.optimized}
-                    earliest={plans.earliest}
-                    fair={plans.fair}
-                  />
-                </>
-              )}
-
-              {/* Simulated Confirmation Bar */}
-              {openCases.length > 0 && (
-                <section
-                  aria-label="Simulated confirmation"
-                  className="rounded-lg border border-[#CFC5B4] bg-[#F3EDE2] p-5"
-                >
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <ShieldAlert className="h-4 w-4 text-[#964509]" />
-                        <span className="text-xs font-semibold uppercase tracking-wide text-[#92400E]">
-                          Step 1 of 2 • Review before confirming (no money moves)
-                        </span>
-                      </div>
-                      {canConfirm && activePlan ? (
-                        <p className="mt-1 text-sm text-[#1A2420]">
-                          Selected: <strong>{activePlan.label}</strong> —{' '}
-                          <span className="font-mono-code font-semibold text-[#1B4332]">
-                            RM{activePlan.quote.donor}
-                          </span>{' '}
-                          donor +{' '}
-                          <span className="font-mono-code font-semibold text-[#964509]">
-                            RM{activePlan.quote.match}
-                          </span>{' '}
-                          sponsor match ={' '}
-                          <span className="font-mono-code font-semibold">
-                            RM{activePlan.quote.total}
-                          </span>{' '}
-                          ({activePlan.cases.map((c) => c.name).join(', ')}).
-                        </p>
-                      ) : (
-                        <p className="mt-1 text-sm text-[#4B5952]">
-                          {!inputsValid
-                            ? 'Fix the highlighted input values above to preview and confirm a simulated plan.'
-                            : 'Adjust your gift ceiling or sponsor balance so at least one eligible bill can be completed.'}
-                        </p>
-                      )}
-                    </div>
-
-                    <Button
-                      type="button"
-                      size="lg"
-                      disabled={!canConfirm}
-                      onClick={handleOpenReview}
-                      className="shrink-0"
-                    >
-                      Review simulated gift
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </section>
-              )}
+              <HowItWorksStrip
+                onOpenPlanner={() => navigate('planner')}
+                onOpenMethodology={() => navigate('how-it-works')}
+                onOpenChallenges={() => navigate('challenge')}
+              />
             </div>
+          )}
+
+          {route === 'planner' && (
+            <PlannerWorkspace
+              giftInput={giftInput}
+              poolInput={poolInput}
+              giftError={giftValidation.error}
+              poolError={poolValidation.error}
+              giftValue={giftValidation.value}
+              poolValue={poolValidation.value}
+              inputsValid={inputsValid}
+              hasConfirmedOnce={hasConfirmedOnce}
+              openCases={openCases}
+              eligibleCases={eligibleCases}
+              requiredCaseId={requiredCaseId}
+              requiredCase={openCases.find((c) => c.id === requiredCaseId) ?? null}
+              optimizedPlan={plans?.optimized ?? emptyPlan}
+              earliestPlan={plans?.earliest ?? { ...emptyPlan, strategy: 'earliest', label: 'Earliest Deadline' }}
+              fairPlan={plans?.fair ?? { ...emptyPlan, strategy: 'fair', label: 'Fair Funding' }}
+              activePlan={activePlan ?? emptyPlan}
+              selectedStrategy={selectedStrategy}
+              showReset={showReset}
+              recOpen={recOpen}
+              preferences={prefState.preferences}
+              optInHistory={prefState.optInHistory}
+              historyCount={prefState.history.length}
+              recommendations={recommendationResult.items}
+              isDeadlineFallback={recommendationResult.isDeadlineFallback}
+              onGiftChange={setGiftInput}
+              onPoolChange={handlePoolChange}
+              onSelectStrategy={setSelectedStrategy}
+              onToggleRequire={handleToggleRequire}
+              onOpenInvoice={setInvoiceCase}
+              onReviewGift={handleOpenReview}
+              onResetDemo={handleResetDemo}
+              onToggleRecOpen={handleToggleRecOpen}
+              onChangePreferences={handleChangePreferences}
+              onToggleOptInHistory={handleToggleOptInHistory}
+              onClearPreferencesAndHistory={handleClearPreferencesAndHistory}
+              onReviewRecommendedBill={(pet) => handleReviewRecommendedBill(pet, false)}
+              onOpenUrgentExperiment={() => navigate('how-it-works', null, 'urgent-experiment')}
+              onOpenMethodology={() => navigate('how-it-works')}
+            />
           )}
         </main>
 
-        {/* Footer */}
-        <footer className="no-print border-t border-[#E4DDD0] bg-[#F3EDE2]/60 px-4 py-5 text-xs text-[#4B5952] sm:px-6">
-          <div className="mx-auto flex max-w-5xl flex-col gap-3">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-              <p className="font-medium text-[#1A2420]">
-                PawBridge • Simulation only
-              </p>
-              <p>
-                Simulation only. No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional.
-              </p>
+        <AppFooter onNavigate={(target) => navigate(target)} />
+
+        <MobileBottomNav
+          route={route}
+          receiptsCount={receipts.length}
+          pendingCount={pendingCount}
+          onNavigate={(target) => navigate(target)}
+        />
+
+        <PetDetailsDrawer
+          pet={selectedGalleryPet}
+          gift={giftInput}
+          ceiling={giftValidation.value}
+          pool={poolValidation.value}
+          onClose={() => setSelectedGalleryPet(null)}
+          onGift={setGiftInput}
+          onReview={(pet) => {
+            setSelectedGalleryPet(null)
+            handleReviewRecommendedBill(pet, true)
+          }}
+        />
+
+        {/* Simulation Complete Modal */}
+        <Dialog
+          open={Boolean(completedReceipt)}
+          onOpenChange={(open) => {
+            if (!open) setCompletedReceipt(null)
+          }}
+        >
+          <DialogContent className="rounded-3xl bg-[#FCFAF5]">
+            <DialogHeader className="text-center sm:text-center">
+              <div className="mb-2">
+                <SuccessAnimation />
+              </div>
+              <DialogTitle className="font-display text-2xl font-bold text-[#192E26]">
+                Simulation complete
+              </DialogTitle>
+              <DialogDescription className="text-sm text-[#52635C]">
+                Your allocation has been recorded in this browser.
+              </DialogDescription>
+            </DialogHeader>
+
+            {completedReceipt && (
+              <div className="mt-3 rounded-2xl border border-[#E4E8E3] bg-white p-4 text-sm space-y-2">
+                <div className="flex justify-between text-xs text-[#52635C]">
+                  <span>Receipt</span>
+                  <span className="font-mono-code font-semibold text-[#192E26]">
+                    {completedReceipt.receiptId}
+                  </span>
+                </div>
+                <div className="flex justify-between text-xs text-[#52635C]">
+                  <span>Bills completed</span>
+                  <span className="font-semibold text-[#192E26]">
+                    {completedReceipt.items.map((i) => i.name).join(', ')}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-[#E4E8E3] pt-2 text-sm font-bold text-[#174C3C]">
+                  <span>Total simulated funding</span>
+                  <span className="tabular-nums">RM{completedReceipt.totalFunded}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              <Button
+                type="button"
+                onClick={() => {
+                  setCompletedReceipt(null)
+                  navigate('receipts')
+                }}
+                className="rounded-xl bg-[#174C3C] text-white hover:bg-[#10382D]"
+              >
+                View receipt
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCompletedReceipt(null)
+                  navigate('planner')
+                }}
+                className="rounded-xl border-[#CBD4CE] bg-white"
+              >
+                Return to planner
+              </Button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E4DDD0] pt-3">
-              <a
-                href="https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
-              >
-                View Kaggle Notebook
-              </a>
-              <a
-                href="https://github.com/MunaafN/PawBridge-app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
-              >
-                View Source Code
-              </a>
-              <a
-                href="https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[#1B4332] underline hover:text-[#143326]"
-              >
-                Competition Overview
-              </a>
-            </div>
-          </div>
-        </footer>
+          </DialogContent>
+        </Dialog>
 
         {/* Mock Invoice Dialog */}
         <InvoiceDialog

@@ -1,0 +1,96 @@
+{
+  "node": "v26.15.0",
+  "platform": "win32",
+  "files": [
+    {
+      "file": "care-portraits.webp",
+      "bytes": 258278,
+      "gzip": 258376,
+      "sha256": "fabe4f954c51f73541db23b0c9cfbfe318114be15bc925ce8c98bf4e45efed7f"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 9522,
+      "gzip": 1490,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "file": "icons.svg",
+      "bytes": 5031,
+      "gzip": 2104,
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1258,
+      "gzip": 677,
+      "sha256": "6815aa87c61a73c0ffacddb76616f2e350cd12aff82d06ede745617d5ac86a98"
+    },
+    {
+      "file": "BarChart-C4m52_du.js",
+      "bytes": 417900,
+      "gzip": 117765,
+      "sha256": "96692e6c0180945f7aa2a4157d17dd479c2fd97f769749dc355a074a968c4a6a"
+    },
+    {
+      "file": "calculator-Dk8Wd1x9.js",
+      "bytes": 559,
+      "gzip": 299,
+      "sha256": "bb92835d64c39b358371ffec978be98b7059c81788d58f86f6f66dfe965f2817"
+    },
+    {
+      "file": "care-retina-CKwk1goB.webp",
+      "bytes": 183750,
+      "gzip": 183828,
+      "sha256": "079f7b477581e09d563ee42ffb6f3cfd6396bbfa7e85a8f737f925e013ead969"
+    },
+    {
+      "file": "care-small-Fz2ZoGK3.webp",
+      "bytes": 82890,
+      "gzip": 82938,
+      "sha256": "1aaf5ef2bfbc2df356d0eb7615483ecc917c5dd27bc7896ae46a445a2e27bfda"
+    },
+    {
+      "file": "FundingBreakdownChart-J9glkIBR.js",
+      "bytes": 3535,
+      "gzip": 1325,
+      "sha256": "dd4109dd226da1a8d8299d3fd530f661aedaff664d59805e4373c30312cc2bed"
+    },
+    {
+      "file": "HowItWorksSection-CkkeBnU2.css",
+      "bytes": 2461,
+      "gzip": 936,
+      "sha256": "b46ff7c910355c5f8da6fec35882c1c5a25a8ab76606033117496aad8301e68d"
+    },
+    {
+      "file": "HowItWorksSection-rbzVWvp8.js",
+      "bytes": 55225,
+      "gzip": 13574,
+      "sha256": "0c38e217994a1736ecfb7ddf0687a455217d62547e9f0e0404499c3b5fc8d95a"
+    },
+    {
+      "file": "index-CJrh35zo.css",
+      "bytes": 46084,
+      "gzip": 9357,
+      "sha256": "7ec887b99f53e7ee06410d9178a6f1e8fe2d50cc9a9a3922b13625e4f19b0efd"
+    },
+    {
+      "file": "index-CskTam9X.js",
+      "bytes": 498966,
+      "gzip": 143877,
+      "sha256": "ebb447cc26cc212f91c4bb8f23250eb42d2b750a6ec1703f8bc122450b2bc0a9"
+    },
+    {
+      "file": "Legend-DI7JWu8H.js",
+      "bytes": 15629,
+      "gzip": 5053,
+      "sha256": "e4edf175d1884642a89dead642baa0c5b81dce1f575db10fcb3c1560cf5b9201"
+    },
+    {
+      "file": "SponsorDashboard-D2OHTY8V.js",
+      "bytes": 6580,
+      "gzip": 2158,
+      "sha256": "d104f26eaa606fee02a62856845d1204e1fdd7ba6e64d6a633ff7b8383d2ed13"
+    }
+  ]
+}
