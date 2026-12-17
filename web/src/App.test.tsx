@@ -684,7 +684,18 @@ describe('PawBridge Phase 1-3 End-to-End Flows', () => {
     await user.click(screen.getByRole('button', { name: /How It Works/i }))
     await user.click(await screen.findByRole('button', { name: /Expand all/i }, { timeout: 4000 }))
     expect(screen.getByRole('heading', { name: /Invoice Screening and Trust \(Synthetic Evaluation\)/i })).toBeInTheDocument()
-    expect(screen.getByText('80.5%')).toBeInTheDocument()
+    for (const values of [
+      ['50', 'Exact', '7', '0', '43', '100%', '14%'],
+      ['50', 'Normalized', '21', '5', '29', '80.8%', '42%'],
+      ['50', 'Assisted', '43', '13', '7', '76.8%', '86%'],
+      ['ML with optional history', '0.4790', '0.7185', '0.6575'],
+      ['PawBridge Optimized', '6.196', '1.287', '0.287'],
+    ]) {
+      expect(Array.from(document.querySelectorAll('tbody tr'), row =>
+        Array.from(row.querySelectorAll('td'), cell => cell.textContent)
+      )).toContainEqual(values)
+    }
+    expect(screen.queryByText(/Wait—note|if any test checks/)).toBeNull()
     expect(screen.getByText('76.8%')).toBeInTheDocument()
     expect(screen.getByText('86%')).toBeInTheDocument()
     expect(screen.getByText(/Model Robustness, Historical Calibration/i)).toBeInTheDocument()

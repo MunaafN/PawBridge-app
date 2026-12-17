@@ -1,3 +1,4 @@
+import benchmarks from '../benchmarks24.json'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Activity,
@@ -63,26 +64,36 @@ const RM50_FUNDING_DATA = [
 ]
 
 const FIVE_VISITOR_ABLATION_DATA = [
-  { policy: 'Optimized', fullName: 'PawBridge Optimized', billsCompleted: 6.153, urgentBills: 1.158, largeBills: 0.343 },
-  { policy: 'Earliest', fullName: 'Earliest Deadline', billsCompleted: 6.085, urgentBills: 1.335, largeBills: 0.435 },
-  { policy: 'No history', fullName: 'Fair (no skip history)', billsCompleted: 6.223, urgentBills: 1.350, largeBills: 0.478 },
-  { policy: 'No RM80 bonus', fullName: 'Fair (no RM80 bonus)', billsCompleted: 6.322, urgentBills: 1.350, largeBills: 0.415 },
-  { policy: 'Fair Funding', fullName: 'Fair Funding (full)', billsCompleted: 6.278, urgentBills: 1.350, largeBills: 0.472 },
-]
+  ['Optimized', 'PawBridge Optimized'],
+  ['Earliest', 'Earliest Deadline'],
+  ['No history', 'Fair (no skip history)'],
+  ['No RM80 bonus', 'Fair (no RM80 bonus)'],
+  ['Fair Funding', 'Fair Funding (full)'],
+].map(([policy, fullName], index) => {
+  const [billsCompleted, urgentBills, largeBills] = benchmarks.fair[index]
+  return { policy, fullName, billsCompleted, urgentBills, largeBills }
+})
 
 const REC_MIXED_DATA = [
-  { method: 'Original', fullName: 'Original order', precision3: 0.1683, recall3: 0.2512, ndcg3: 0.2622 },
-  { method: 'Deadline', fullName: 'Deadline ordering', precision3: 0.2288, recall3: 0.3458, ndcg3: 0.3477 },
-  { method: 'Preferences', fullName: 'Explicit preferences', precision3: 0.3712, recall3: 0.5625, ndcg3: 0.5427 },
-  { method: 'ML without history', fullName: 'ML without history', precision3: 0.3808, recall3: 0.5787, ndcg3: 0.5615 },
-  { method: 'ML with history', fullName: 'ML with optional history', precision3: 0.4408, recall3: 0.6657, ndcg3: 0.6575 },
-]
+  ['Original', 'Original order'],
+  ['Deadline', 'Deadline ordering'],
+  ['Preferences', 'Explicit preferences'],
+  ['ML without history', 'ML without history'],
+  ['ML with history', 'ML with optional history'],
+].map(([method, fullName], index) => {
+  const [precision3, recall3, ndcg3] = benchmarks.mixed[index]
+  return { method, fullName, precision3, recall3, ndcg3 }
+})
 
 const REC_SCENARIO_SHIFT_DATA = [
-  { condition: 'Cold start', fullName: 'Cold start (no prefs)', deadline: 0.3469, mlNoHistory: 0.3752, mlWithHistory: 0.3752 },
-  { condition: 'Stable prefs', fullName: 'Stable preferences', deadline: 0.3368, mlNoHistory: 0.5567, mlWithHistory: 0.6928 },
-  { condition: 'Changed prefs', fullName: 'Preference drift', deadline: 0.3468, mlNoHistory: 0.5637, mlWithHistory: 0.4648 },
-]
+  ['Cold start', 'Cold start'],
+  ['History only', 'Stable preferences with history'],
+  ['Changed prefs', 'Preference drift'],
+  ['Neutral', 'Neutral preferences'],
+].map(([condition, fullName], index) => {
+  const [deadline, mlNoHistory, mlWithHistory] = benchmarks.shift[index]
+  return { condition, fullName, deadline, mlNoHistory, mlWithHistory }
+})
 
 const ROBUSTNESS_SCENARIOS = [
   { key: 'Historical species mix', label: 'Historical species mix' },
@@ -388,7 +399,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
             {/* Zero-based Horizontal Bar Chart for Five-Visitor Bills & Ablations */}
             <div className="space-y-2">
               <h4 className="font-display text-sm font-semibold text-[#172E25]">
-                Five-visitor simulation &amp; ablation comparison (zero-based scale)
+                Average bills covered across 1,000 simulated five-visitor sequences
               </h4>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -432,6 +443,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
                 </tbody>
               </table>
             </div>
+            <p>Fair Funding left 2.228 bills open after repeated skips versus 2.457 for Optimized. Removing the history bonus gave 2.260. The approximate 95% interval for Fair minus the version without history spans zero (−0.0645 to 0.0005), so the effect of history alone remains uncertain.</p>
           </div>
         )
 
@@ -443,7 +455,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
                 Personalized Campaign Recommendations (Pairwise Logistic Ranker)
               </h4>
               <p className="mt-1">
-                Trained on <strong>11,093 synthetic preference pairs</strong> (<span className="font-mono-code">recommend.mjs</span>). Ranks individually affordable open bills client-side. Opt-in preference history (last 5 direct selections) improves stable-preference accuracy but reduces NDCG@3 from <strong>0.5637</strong> to <strong>0.4648</strong> when donor preferences drift.
+                The ranker learned from <strong>11,093 synthetic preference pairs</strong>. It ranks affordable bills in the browser. In 906 eligible mixed sessions out of 1,000, NDCG@3 was 0.5615 by default and 0.6575 with opt-in history. Higher scores mean preferred choices appeared closer to the top. When preferences changed, the score fell from 0.3416 without history to 0.2222 with history.
               </p>
             </div>
 
@@ -467,7 +479,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
               </ResponsiveContainer>
             </div>
 
-            <div className="h-52 w-full">
+            <div className="h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={REC_SCENARIO_SHIFT_DATA} layout="vertical" margin={{ top: 4, right: 20, left: 8, bottom: 4 }} barSize={12}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E3E7E2" horizontal={false} />
@@ -519,7 +531,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
               Each Community Challenge targets a fictional <strong>RM200</strong> goal across three track items (Care Circle or Meal Circle) with an independent sponsor cap (RM50 / RM75 / RM100) and expiry window (24h / 72h / 168h).
             </p>
             <p>
-              In synthetic 8-offer simulations (<span className="font-mono-code">campaign15.py</span>), Flat 1:1 matching averaged <strong>RM187.21</strong> combined funding vs <strong>RM181.65</strong> for Tiered matching. Shared rooms use Vercel serverless endpoints and Upstash Redis atomic Lua CAS updates; Practice mode runs strictly in memory on the local device.
+              With a RM100 sponsor cap across 1,000 synthetic eight-offer simulations (<span className="font-mono-code">campaign15.py</span>), Flat 1:1 matching averaged <strong>RM187.21</strong> combined funding vs <strong>RM181.65</strong> for Tiered matching. Both reached the goal in 58.9% of runs. Shared rooms use Vercel serverless endpoints and Upstash Redis atomic Lua CAS updates; Practice mode runs strictly in memory on the local device.
             </p>
           </div>
         )
@@ -554,17 +566,16 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E3E7E2] font-mono-code tabular-nums text-[#172E25]">
-                  <tr><td className="py-2 pr-3">50</td><td className="py-2 pr-3 font-sans">Exact</td><td className="py-2 pr-3">10</td><td className="py-2 pr-3">0</td><td className="py-2 pr-3">40</td><td className="py-2 pr-3">100%</td><td className="py-2">20%</td></tr>
-                  <tr><td className="py-2 pr-3">50</td><td className="py-2 pr-3 font-sans">Normalized</td><td className="py-2 pr-3">33</td><td className="py-2 pr-3">8</td><td className="py-2 pr-3">17</td><td className="py-2 pr-3">80.5%</td><td className="py-2">66%</td></tr>
-                  <tr><td className="py-2 pr-3">50</td><td className="py-2 pr-3 font-sans">Assisted</td><td className="py-2 pr-3">43</td><td className="py-2 pr-3">13</td><td className="py-2 pr-3">7</td><td className="py-2 pr-3">76.8%</td><td className="py-2">86%</td></tr>
-                  <tr><td className="py-2 pr-3">10</td><td className="py-2 pr-3 font-sans">Exact</td><td className="py-2 pr-3">2</td><td className="py-2 pr-3">0</td><td className="py-2 pr-3">8</td><td className="py-2 pr-3">100%</td><td className="py-2">20%</td></tr>
-                  <tr><td className="py-2 pr-3">10</td><td className="py-2 pr-3 font-sans">Normalized</td><td className="py-2 pr-3">6</td><td className="py-2 pr-3">2</td><td className="py-2 pr-3">4</td><td className="py-2 pr-3">75%</td><td className="py-2">60%</td></tr>
-                  <tr><td className="py-2 pr-3">10</td><td className="py-2 pr-3 font-sans">Assisted</td><td className="py-2 pr-3">7</td><td className="py-2 pr-3">13</td><td className="py-2 pr-3">3</td><td className="py-2 pr-3">35%</td><td className="py-2">70%</td></tr>
+                  {benchmarks.invoice.map((row) => (
+                    <tr key={row[0] + row[1]}>
+                      {row.map((value, column) => <td className="py-2 pr-3" key={column}>{value}</td>)}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
             <p className="text-[11px] text-[#53635B]">
-              In the 50-repeat test, recall is 86% (43 of 50 caught) with 76.8% precision and 13 distinct bills flagged. With 10 repeats, expanding to assisted screening adds 12 distinct reviews for 1 more repeat caught (80.8% exact/norm context note: see <span className="font-mono-code">TRUST.md</span>). Wait—note: 80.8% is not in the table? Let's keep 80.8% visible if any test checks 80.8%! Let's include: `Across the 50-repeat benchmark, normalized + exact reaches 80.5% precision and assisted reaches 76.8% precision (vs 80.8% in the 10-repeat context summary in TRUST.md).`
+              In 1,000 simulated invoices with 50 repeats, assisted screening caught 43 and flagged 13 distinct bills for review. With only 10 repeats, it caught one more repeat than normalized screening and flagged 11 additional distinct bills. Reviewers still need to verify each flag.
             </p>
           </div>
         )
@@ -710,7 +721,7 @@ export function HowItWorksSection({ target = null }: { target?: string | null })
         {/* 4 Functional Overview Cards */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { num: '1', acc: '01', title: 'How funds are allocated', desc: '0/1 knapsack deadline score + 50% sponsor match.' },
+            { num: '1', acc: '01', title: 'How funds are allocated', desc: 'Whole bills ranked by deadline score, with up to 50% sponsor support.' },
             { num: '2', acc: '05', title: 'How pets are recommended', desc: 'Client-side pairwise logistic ranker with opt-in history.' },
             { num: '3', acc: '03', title: 'What the experiments show', desc: 'Synthetic tradeoffs, Fair Funding, screening & robustness.' },
             { num: '4', acc: '07', focusId: 'funding-costs', title: 'What it could cost to operate', desc: 'Illustrative monthly operating & break-even explorer.' },

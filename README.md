@@ -1,12 +1,16 @@
 # PawBridge — Intelligent Donation Planner (Simulation)
 
-[Open the live planner](https://pawbridge-app-woad.vercel.app/) · [Run the public notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation) · [See technical checks](qa21/after/summary.md)
+[Open the live planner](https://pawbridge-app-woad.vercel.app/) · [Run the public notebook](https://www.kaggle.com/code/munaafnadeem/pawbridge-intelligent-rescue-fund-allocation) · [Step 23 QA](PawBridge-Step23-QA-Report.md)
 
 **Simulation only.** No real money is transferred. Planner data stays in your browser. Shared challenges use temporary server-side storage. All cases and balances are fictional. Portraits are AI-generated. The app never queries or scrapes the live PetFinder.my site.
 
+## Check the displayed research results
+
+Run `python verify24.py` from this directory using Python with Matplotlib installed. It executes the repository notebook in a temporary folder and checks the four benchmark groups used by the interface, the model weights and the robustness results.
+
 ## Try it in one minute
 
-1. In a fresh browser session, choose **compare plans for several pets**. RM is Malaysian ringgit. With a RM20 gift and RM20 sponsor balance, compare two completed bills against the single bill due tomorrow.
+1. In a fresh browser session, choose **Plan a Gift**, then **Compare Plans**. RM is Malaysian ringgit. With a RM20 gift and RM20 sponsor balance, compare two completed bills against the single bill due tomorrow.
 2. Set sponsor balance to zero and keep the gift at RM20. The optimizer now covers only Luna. Try a gift of RM31 with RM9 sponsor capacity to recover two bills. A donor can choose the earliest plan if Milo matters most.
 3. Restore the original RM20 limits. Review Milo’s RM35 bill, split RM18 and RM17. Confirm the simulation, reload Receipts and return to Planner. The sponsor has RM3 left. Use Reset demo only on your own test state.
 
@@ -71,9 +75,9 @@ npm run preview --prefix web -- --port 4173 --strictPort
 
 ## Demo Walkthrough
 
-1. **Donor Planner** opens with the care gallery. Scroll down to set a gift of RM1–1,000 and sponsor capacity of RM0–1,000. Only approved open bills qualify. The gallery estimates one sponsor share at a time.
+1. **Explore** opens with the care gallery. Choose **Plan a Gift** to set a gift of RM1–1,000 and sponsor capacity of RM0–1,000. Only approved open bills qualify. The gallery estimates one sponsor share at a time.
 2. **Compare Plans**: With defaults (`RM20` + `RM20`), **PawBridge Optimized** completes **Luna + Pepper** (`RM40` total: `RM20` donor, `RM20` sponsor match, `RM0` unused), whereas **Earliest Deadline** completes **Milo** (`RM35` total: `RM18` donor, `RM17` sponsor match, `RM2` unused).
-3. **Require Specific Bill**: Toggle **Require this bill** on any open case to filter the planner to that bill alone.
+3. **Require Specific Bill**: Open **Choose a specific pet** and select an open case to filter the planner to that bill alone.
 4. **Two-Step Review & Confirmation**: Click **Review simulated gift**, verify the recomputed quote, and click **Confirm simulation** to deduct only the sponsor match from the pool, mark selected bills as funded, lock pool editing until reset, and save an itemized receipt in `localStorage`.
 5. **Shelter Sandbox (`#/shelter`)**: Submit new fictional cases (starts `pending`), enforce unique invoice IDs and `100`-case limits, and test demo reviewer approval (`open`) or exclusion (`overdue` / `flagged`).
 6. **Sponsor View (`#/sponsor`) & Receipts (`#/receipts`)**: Inspect starting pool, match used, remaining balance, funded items ledger, printable receipts, and opt-in anonymized share text.
@@ -99,7 +103,7 @@ npm run preview --prefix web -- --port 4173 --strictPort
 
 Run the 18 Python code cells in the public notebook in order. Keep a copy of the ten generated files in a separate directory and compare with this repository before changing anything. The reference species mix uses historical profile counts. Check the printed source message to distinguish direct CSV verification from the published-count fallback. Both paths are intended to produce the same numerical results.
 
-- [Technical checks](qa21/after/checks.json) cover 43 web tests in eight files, build, lint and nine Node suites. One lint warning remains in web/src/review/screen.mjs.
+- [Technical checks](qa21/after/checks.json) cover 43 web tests in eight files, build, lint and nine Node suites. These Step 21 checks are historical. Step 23 logged two lint warnings.
 - [Browser evidence](qa21/after/browser.json) covers eight cases at four widths. [Route checks](qa21/after/routes.json) cover deferred loading and recovery.
 - [Local performance comparison](qa21/after/summary.md) reports three mobile Lighthouse runs per build. It makes no claim about public visitor speeds or real donor behavior.
 - [Step 21 setup](STEP21.md) explains how to run the full checks. The verified app has no new runtime dependency for those checks.

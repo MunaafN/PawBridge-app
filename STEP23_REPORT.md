@@ -32,7 +32,7 @@ Key architectural & visual shifts:
 
 ## 3. Functional Test Results
 - `npm test --prefix web` → **`8` test files, `43` tests passed** (exit code `0`)
-- `npm run lint --prefix web` → `oxlint` passed with `0` errors (`1` pre-existing regex escape warning in `web/src/review/screen.mjs`)
+- `npm run lint --prefix web` → `oxlint` passed with `0` errors (`2` warnings in `screen.mjs` and `HowItWorksSection.tsx`)
 - `npm run build --prefix web` → `tsc -b && vite build` succeeded cleanly (`web/dist/assets/index-B41UvCPw.js`: `497.34 kB` / `144.50 kB` gzip)
 - All 9 root Node test suites (`test.mjs`, `check-quotes.mjs`, `test-fair.mjs`, `test-recommend.mjs`, `test-challenge.mjs`, `test-economics.mjs`, `test-review.mjs`, `test-accountability.mjs`, `test-robustness.mjs`) → all exited with code `0`
 - `npm test --prefix qa21` (using local Chrome `158.0.8127.108` via `QA_CHROME`) → **`32 / 32`** browser checks passed (`320`, `390`, `768`, `1440`) and **`17 / 17`** delivery/navigation/recovery checks passed (`390` + `1440` + blocked-module fallback), with `0` page errors and `0` HTTP `>= 400` responses.
@@ -57,3 +57,5 @@ Key architectural & visual shifts:
 - **Local Simulation Scope:** Shared Community Challenges against a live Upstash Redis / Vercel deployment were not tested against production servers; challenge tests ran against mock/local fixtures.
 - **Automated vs. Human Testing:** Six clean `axe-core` scans and `100/100` Lighthouse accessibility do not replace manual assistive-technology testing or real-user usability evaluation.
 - **Minor Reporting Note:** In `qa21/evidence/summary.md`, `checks.mjs` truncated Vitest's `stderr` output before the summary line so `compare.mjs` printed `undefined web tests`; direct execution of `npm test --prefix web` verified `43 passed (43)`.
+
+> Step 24 audit note. These measurements and screenshots describe the earlier Step 23 build. The redesign introduced benchmark display errors in Fair Funding, recommendations and invoice screening. The correction adds `verify24.py` to compare the display data with notebook outputs. The original nine-width audit script is absent from the audited commit.

@@ -8,7 +8,7 @@ RM means Malaysian ringgit. All invoices, animals, balances and transactions in 
 
 ## Try changing the sponsor balance
 
-Open the planner in a fresh session and choose **compare plans for several pets**. The optimizer selects Luna and Pepper for RM40. Earliest Deadline selects Milo for RM35. The sponsor contributes up to half of the selected total, rounded down to a whole ringgit and capped by the available balance. For Milo, that means RM17 from the sponsor, RM18 from the donor and RM2 of unused gift capacity.
+Open the planner in a fresh session and choose **Plan a Gift**, then **Compare Plans**. The optimizer selects Luna and Pepper for RM40. Earliest Deadline selects Milo for RM35. The sponsor contributes up to half of the selected total, rounded down to a whole ringgit and capped by the available balance. For Milo, that means RM17 from the sponsor, RM18 from the donor and RM2 of unused gift capacity.
 
 Set the sponsor balance to zero. The same RM20 gift now finishes one bill. Try RM31 from the donor and RM9 from the sponsor. The optimizer can cover both RM20 bills again. A donor can also pick a particular pet and inspect the itemized expense.
 
@@ -26,7 +26,7 @@ A separate model learns to order individually affordable bills from 11,093 simul
 
 On 906 eligible held-out simulated sessions out of 1,000 in the mixed scenario, the ranking score NDCG@3 was 0.5615 without history, compared with 0.5427 for explicit preferences plus deadlines and 0.3477 for deadlines alone. This metric gives more credit when favored options appear near the top. The training and test simulations share assumptions, so actual donor choices could differ.
 
-Only the dog and cat proportions came from 14,993 historical adoption profiles. In 2,000 simulated searches using that mix, a preferred species appeared in the top three 87.25% of the time versus 82.05% for deadline order. A simpler preference-first rule also achieved 87.25%. Urgent coverage fell from 44.65% to 41%. The Methodology experiment lets reviewers explore reserving an urgent position. This experiment does not change the default ranking.
+Only the dog and cat proportions came from 14,993 historical adoption profiles. In 2,000 simulated searches using that mix, a preferred species appeared in the top three 87.25% of the time versus 82.05% for deadline order. A simpler preference-first rule also achieved 87.25%. Urgent coverage fell from 44.65% to 41%. The experiment under **How It Works → Model robustness and validation** lets reviewers explore reserving an urgent position. This experiment does not change the default ranking.
 
 ## Who would pay and who would receive funds?
 
@@ -44,4 +44,4 @@ These are scenarios, not commitments or observed revenue. Acquisition, extra ver
 
 ## What was tested
 
-The public repository includes the browser implementation, 600 Python-to-JavaScript quote comparisons and automated checks at four screen widths. The Step 21 local mobile Lighthouse medians were 97 for performance and 100 for automated accessibility. Independent donor usability and real shelter outcomes remain unmeasured.
+The public repository includes the browser implementation, 600 Python-to-JavaScript quote comparisons and automated checks at four screen widths. Before the benchmark display correction, the Step 23 local Lighthouse medians were 96 for mobile performance, 82 for desktop performance and 100 for automated accessibility on both. Independent donor usability and real shelter outcomes remain unmeasured.

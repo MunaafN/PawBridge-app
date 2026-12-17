@@ -9,7 +9,7 @@ A comprehensive pre-deployment QA audit was executed against the redesigned PawB
 
 ### A. Build, Lint & Vitest (`web/`)
 - `npm run build --prefix web` (`tsc -b && vite build`) → **PASSED** (exit code `0`; entry JS `498,966` bytes / `143,871` bytes gzip; mobile initial transfer `338,343` bytes).
-- `npm run lint --prefix web` (`oxlint`) → **PASSED** (`0` errors; `1` pre-existing regex escape warning in `web/src/review/screen.mjs`).
+- `npm run lint --prefix web` (`oxlint`) → **PASSED** (`0` errors; `2` warnings in `screen.mjs` and `HowItWorksSection.tsx`).
 - `npm test --prefix web` → **PASSED** (`8` test files, `43` tests passed in Vitest + Testing Library):
   - `src/fair.test.ts` (`5` tests)
   - `src/recommend.test.ts` (`2` tests)
@@ -79,3 +79,5 @@ All 15 requested QA screenshots were captured:
 - **Live Shared Backend (NOT TESTED in production):** Shared Community Challenge room creation/pledging was verified via local mock API tests (`test-challenge.mjs`, `test-accountability.mjs`, `challenge.test.tsx`). Live Upstash Redis + Vercel serverless endpoints were not tested to avoid creating unintended production records.
 - **Desktop Lighthouse Score:** Local Desktop Lighthouse scored `82 / 100` (below the `95+` target) under Lighthouse's default throttling against the local loopback server, while Mobile Lighthouse scored `96 / 100` and Accessibility / Best Practices / SEO all scored `100 / 100`.
 - **Automated vs. Real-User Testing:** Automated Playwright, `axe-core`, and Vitest checks verify software behavior and WCAG rule compliance; real-user usability testing, assistive-technology screen-reader sessions, and live donor behavior remain outside automated scope.
+
+> Step 24 audit note. These measurements and screenshots describe the earlier Step 23 build. The redesign introduced benchmark display errors in Fair Funding, recommendations and invoice screening. The correction adds `verify24.py` to compare the display data with notebook outputs. The original nine-width audit script is absent from the audited commit.
