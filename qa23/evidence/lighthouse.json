@@ -1,0 +1,233 @@
+[
+  {
+    "version": "12.8.2",
+    "browser": "158.0.8127.108",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 96,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1654.5963,
+      "largest-contentful-paint": 2556.8944500000002,
+      "total-blocking-time": 36,
+      "cumulative-layout-shift": 0,
+      "speed-index": 1654.5963,
+      "total-byte-weight": 338349
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "1.7 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "max-potential-fid",
+        "90 ms"
+      ],
+      [
+        "interactive",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "2,560 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -150 ms"
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 150 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 79 KiB"
+      ],
+      [
+        "bf-cache",
+        "2 failure reasons"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 330 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  },
+  {
+    "version": "12.8.2",
+    "browser": "158.0.8127.108",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 96,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1654.2278,
+      "largest-contentful-paint": 2556.3417,
+      "total-blocking-time": 36,
+      "cumulative-layout-shift": 0,
+      "speed-index": 1654.2278,
+      "total-byte-weight": 338349
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "1.7 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "max-potential-fid",
+        "90 ms"
+      ],
+      [
+        "interactive",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "2,560 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -150 ms"
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 150 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 79 KiB"
+      ],
+      [
+        "bf-cache",
+        "2 failure reasons"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 330 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  },
+  {
+    "version": "12.8.2",
+    "browser": "158.0.8127.108",
+    "form": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 96,
+      "accessibility": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1653.7084,
+      "largest-contentful-paint": 2555.5626,
+      "total-blocking-time": 42,
+      "cumulative-layout-shift": 0,
+      "speed-index": 1653.7084,
+      "total-byte-weight": 338349
+    },
+    "findings": [
+      [
+        "first-contentful-paint",
+        "1.7 s"
+      ],
+      [
+        "largest-contentful-paint",
+        "2.6 s"
+      ],
+      [
+        "max-potential-fid",
+        "90 ms"
+      ],
+      [
+        "interactive",
+        "2.6 s"
+      ],
+      [
+        "largest-contentful-paint-element",
+        "2,560 ms"
+      ],
+      [
+        "prioritize-lcp-image",
+        "Est savings of -150 ms"
+      ],
+      [
+        "uses-long-cache-ttl",
+        "3 resources found"
+      ],
+      [
+        "render-blocking-resources",
+        "Est savings of 150 ms"
+      ],
+      [
+        "unused-javascript",
+        "Est savings of 79 KiB"
+      ],
+      [
+        "bf-cache",
+        "2 failure reasons"
+      ],
+      [
+        "cache-insight",
+        "Est savings of 330 KiB"
+      ],
+      [
+        "lcp-discovery-insight",
+        null
+      ],
+      [
+        "network-dependency-tree-insight",
+        null
+      ],
+      [
+        "render-blocking-insight",
+        "Est savings of 150 ms"
+      ]
+    ],
+    "warnings": []
+  }
+]

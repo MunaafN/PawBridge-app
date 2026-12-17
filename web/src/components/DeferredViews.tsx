@@ -42,12 +42,18 @@ export function SponsorDashboard(props: ComponentProps<typeof Sponsor>) {
 function FocusSection({ id }: { id: string | null }) {
   useEffect(() => {
     if (!id) return
-    const frame = requestAnimationFrame(() => {
-      const el = document.getElementById(id)
-      el?.scrollIntoView?.({ behavior: 'auto', block: 'start' })
-      el?.focus()
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        const el = document.getElementById(id)
+        el?.scrollIntoView?.({ behavior: 'auto', block: 'start' })
+        el?.focus()
+      })
     })
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
   }, [id])
   return null
 }
@@ -56,7 +62,7 @@ export function HowItWorksSection({ target }: { target: string | null }) {
   return (
     <LoadBoundary label="the methodology">
       <Suspense fallback={<p role="status">Loading methodology…</p>}>
-        <Method />
+        <Method target={target} />
         <FocusSection id={target} />
       </Suspense>
     </LoadBoundary>

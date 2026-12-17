@@ -1,0 +1,132 @@
+[
+  {
+    "width": 320,
+    "height": 740,
+    "browser": "158.0.8127.108",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice drawer and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [],
+    "outside": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "browser": "158.0.8127.108",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice drawer and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [
+      {
+        "view": "Explore",
+        "version": "4.10.3",
+        "passedRules": 23,
+        "manualReview": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": []
+      },
+      {
+        "view": "Review",
+        "version": "4.10.3",
+        "passedRules": 23,
+        "manualReview": [
+          "aria-hidden-focus",
+          "color-contrast"
+        ],
+        "violations": []
+      },
+      {
+        "view": "Receipts",
+        "version": "4.10.3",
+        "passedRules": 21,
+        "manualReview": [
+          "color-contrast"
+        ],
+        "violations": []
+      }
+    ],
+    "outside": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "browser": "158.0.8127.108",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice drawer and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [],
+    "outside": []
+  },
+  {
+    "width": 1440,
+    "height": 960,
+    "browser": "158.0.8127.108",
+    "passed": [
+      "Home loads, three pets, controls within viewport",
+      "Filter, empty state, reset and sort",
+      "Milo invoice drawer and keyboard dismissal",
+      "Two allocation policies show expected cases and amounts",
+      "Shortfall, invalid zero and custom gift synchronization",
+      "Review split and cancel without receipt",
+      "Confirm, reload receipt, two open cases and RM3 left",
+      "Reset restores initial state"
+    ],
+    "errors": [],
+    "scans": [
+      {
+        "view": "Explore",
+        "version": "4.10.3",
+        "passedRules": 25,
+        "manualReview": [
+          "aria-prohibited-attr",
+          "color-contrast"
+        ],
+        "violations": []
+      },
+      {
+        "view": "Review",
+        "version": "4.10.3",
+        "passedRules": 23,
+        "manualReview": [
+          "aria-hidden-focus",
+          "color-contrast"
+        ],
+        "violations": []
+      },
+      {
+        "view": "Receipts",
+        "version": "4.10.3",
+        "passedRules": 20,
+        "manualReview": [],
+        "violations": []
+      }
+    ],
+    "outside": []
+  }
+]

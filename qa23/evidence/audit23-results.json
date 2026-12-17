@@ -1,0 +1,668 @@
+{
+  "viewportCount": 9,
+  "anyOverflow": false,
+  "anyBrokenImgs": false,
+  "consoleErrors": [],
+  "httpErrors": [],
+  "axeResults": [
+    {
+      "width": 1440,
+      "label": "Planner",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "Challenges",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "Shelter",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "Sponsor",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "Methodology-Expanded",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "Planner",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "Challenges",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "Shelter",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "Sponsor",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "Methodology-Expanded",
+      "violations": []
+    }
+  ],
+  "lighthouseMedians": {
+    "mobile": {
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcpMs": 1654,
+      "lcpMs": 2557,
+      "tbtMs": 97,
+      "cls": 0
+    },
+    "desktop": {
+      "performance": 82,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcpMs": 1654,
+      "lcpMs": 2104,
+      "tbtMs": 49,
+      "cls": 0
+    }
+  },
+  "lhRuns": {
+    "mobile": [
+      {
+        "scores": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1654.4153,
+          "largest-contentful-paint": 2556.62295,
+          "total-blocking-time": 97,
+          "cumulative-layout-shift": 0
+        }
+      },
+      {
+        "scores": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1661.0628,
+          "largest-contentful-paint": 2566.5941999999995,
+          "total-blocking-time": 106,
+          "cumulative-layout-shift": 0
+        }
+      },
+      {
+        "scores": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1653.2038,
+          "largest-contentful-paint": 2554.8057,
+          "total-blocking-time": 91,
+          "cumulative-layout-shift": 0
+        }
+      }
+    ],
+    "desktop": [
+      {
+        "scores": {
+          "performance": 82,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1654.5188,
+          "largest-contentful-paint": 2104.5188000000003,
+          "total-blocking-time": 46,
+          "cumulative-layout-shift": 0
+        }
+      },
+      {
+        "scores": {
+          "performance": 82,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1653.6757,
+          "largest-contentful-paint": 2103.6757000000002,
+          "total-blocking-time": 55,
+          "cumulative-layout-shift": 0
+        }
+      },
+      {
+        "scores": {
+          "performance": 82,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "first-contentful-paint": 1654.0068,
+          "largest-contentful-paint": 2104.0068,
+          "total-blocking-time": 48.5,
+          "cumulative-layout-shift": 0
+        }
+      }
+    ]
+  },
+  "viewportResults": [
+    {
+      "width": 320,
+      "height": 844,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 375,
+          "innerWidth": 375,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 430,
+      "height": 844,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 430,
+          "innerWidth": 430,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 960,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "brokenImgs": 0
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 960,
+      "routeChecks": [
+        {
+          "hash": "#/",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/planner",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/challenge",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/shelter",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/sponsor",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/receipts",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        },
+        {
+          "hash": "#/how-it-works",
+          "overflow": false,
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "brokenImgs": 0
+        }
+      ]
+    }
+  ]
+}
